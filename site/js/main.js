@@ -232,7 +232,8 @@
       // компактна картка без фото: аватар-кружок з ініціалами (сюди стане фото) поруч з іменем
       return h("article", { class: "card idcard" }, [
         h("div", { class: "idcard__head" }, [
-          h("div", { class: "idcard__photo", "aria-hidden": "true" }, [h("span", { class: "idcard__initials", text: it.initials })]),
+          // тимчасові стокові портрети (Unsplash) — замінити фото співробітників: site/img/broker-N.webp
+          h("div", { class: "idcard__photo", "aria-hidden": "true" }, [h("img", { src: "img/broker-" + (i + 1) + ".webp", alt: "", width: "240", height: "240", loading: "lazy", decoding: "async" })]),
           h("div", null, [
             h("h3", { class: "idcard__name", text: it.name }),
             h("p", { class: "idcard__since", text: it.since }),

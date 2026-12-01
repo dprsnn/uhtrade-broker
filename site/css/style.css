@@ -637,7 +637,7 @@ body {
 .idcard { display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2vw, 26px); }
 .idcard__head { display: flex; align-items: center; gap: 16px; }
 .idcard__photo {
-  flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+  flex: none; width: 80px; height: 80px; border-radius: 50%; overflow: hidden;
   display: grid; place-items: center;
   background: var(--plum); color: var(--gold-light);
 }
