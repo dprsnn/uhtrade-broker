@@ -517,6 +517,13 @@
         B.lead.submit({ source: source, contact: input.value.trim(), fileName: file ? file.name : undefined }).then(function () {
           btn.removeAttribute("aria-busy");
           var sent = $("[data-sent]", form);
+          // «Інвойс у брокера» — лише коли файл справді надіслали
+          var title = $(".sent__title[data-i18n]", sent);
+          if (title) {
+            title.setAttribute("data-i18n", file ? "hero.sent.title" : "hero.sent.titleNoFile");
+            title.textContent = B.t(title.getAttribute("data-i18n"));
+            B.markPlaceholders(title);
+          }
           form.classList.add("is-sent");
           host.classList.add("is-sent"); // hero: ховає зону файлу в .upload-card (без :has — Safari < 15.4)
           sent.hidden = false;
