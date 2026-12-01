@@ -512,7 +512,9 @@ body {
   fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
 }
 .calc-note__arrow { left: calc(var(--pad) * -1 + 2px); top: 6px; width: calc(var(--pad) + 72px); height: 46px; color: var(--bronze); }
-.calc-row__circle { right: calc(var(--pad) - 12px); top: 4px; width: calc(100% - var(--pad) + 24px); max-width: 170px; height: 44px; color: var(--bronze); stroke-width: 1.8; }
+.calc-row__v mark { display: inline-block; }
+.calc-row__circle { left: -16px; top: -10px; width: calc(100% + 30px); max-width: none; height: calc(100% + 19px); color: var(--bronze); stroke-width: 1.8; }
+.calc-row__circle path { vector-effect: non-scaling-stroke; }
 @media (max-width: 860px) {
   #calc { --rw: 100%; }
   .calc__rows { grid-template-columns: minmax(0, 1fr) auto; }
@@ -521,7 +523,6 @@ body {
   /* сума стоїть на рівні останнього рядка підпису (як у чеку): стрілка з примітки нижче коротка й однакова */
   .calc-row > .calc-row__v { display: flex; align-items: flex-end; justify-content: flex-end; }
   /* підпис під рядком, стрілка загинається вгору до суми */
-  .calc-row__circle { right: 4px; top: auto; bottom: 3px; }
   .calc-row > .calc-note { grid-column: 1 / -1; border-top: 0; padding: 4px 76px 16px 16px; font-size: 1.25rem; }
   .calc-note__arrow { left: auto; right: 8px; top: -6px; width: 62px; height: 48px; transform: rotate(78deg) scaleY(-1); }
   .calc-row--head > * { padding-top: 14px; }
@@ -589,17 +590,16 @@ body {
 }
 /* кнопка-цвяшок встромлена у верх картки; тінь падає на папір */
 .mistake__pin {
-  position: absolute; z-index: 2; top: -50px; left: calc(50% - 22px);
-  width: 44px; height: 70px; overflow: visible;
-  color: var(--pin, var(--alert));
-  transform: rotate(var(--pin-tilt, 12deg)); transform-origin: 50% 98%;
-  filter: drop-shadow(6px 5px 3px color-mix(in srgb, var(--plum-deep) 32%, transparent));
+  position: absolute; z-index: 2; top: -24px; left: calc(50% - 20px);
+  width: 40px; height: 40px; max-width: none; overflow: visible;
+  color: var(--plum);
+  transform: rotate(var(--pin-tilt, 6deg)); transform-origin: 50% 85%;
+  filter: drop-shadow(3px 3px 2px color-mix(in srgb, var(--plum-deep) 30%, transparent));
 }
 .mistake__pin .pin-body { fill: currentColor; }
-.mistake__pin .pin-dark { fill: color-mix(in srgb, var(--plum-deep) 30%, transparent); }
-.mistake__pin .pin-top { fill: color-mix(in srgb, var(--paper) 30%, transparent); }
-.mistake__pin .pin-shine { fill: none; stroke: color-mix(in srgb, var(--paper) 65%, transparent); stroke-width: 1.6; stroke-linecap: round; }
-.mistake__pin .pin-needle { stroke: color-mix(in srgb, var(--text-muted) 80%, var(--paper)); stroke-width: 1.4; stroke-linecap: round; }
+.mistake__pin .pin-dark { fill: color-mix(in srgb, var(--plum-deep) 35%, transparent); }
+.mistake__pin .pin-top { fill: color-mix(in srgb, var(--paper) 18%, transparent); }
+.mistake__pin .pin-shine { fill: none; stroke: color-mix(in srgb, var(--paper) 55%, transparent); stroke-width: 1.4; stroke-linecap: round; }
 @media (prefers-reduced-motion: no-preference) {
   .bento--mistakes > .mistake { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
   .bento--mistakes > .mistake:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 1px 2px color-mix(in srgb, var(--plum-deep) 12%, transparent), 0 24px 36px -18px color-mix(in srgb, var(--plum-deep) 40%, transparent); }
