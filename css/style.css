@@ -566,8 +566,11 @@ body {
 .price-meter__range { color: var(--gold-light); }
 .price-meter__value {
   display: block; font-size: clamp(3rem, 7.4vw, 6rem); line-height: 1; font-weight: 600; letter-spacing: -0.04em;
-  color: var(--gold-light); min-height: 1em; overflow-wrap: anywhere;
+  color: var(--gold-light); min-height: 1em; overflow-wrap: break-word;
 }
+.price-meter { container-type: inline-size; }
+/* «100+» — текстова фраза замість суми: менший кегль, щоб найдовше слово влізало цілим */
+.price-meter:has(#price-range[aria-valuetext^="100+"]) .price-meter__value { font-size: clamp(1.75rem, 9cqi, 6rem); line-height: 1.1; letter-spacing: -0.03em; }
 .price-meter__caption {
   align-self: end; max-width: none;
   padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent);
