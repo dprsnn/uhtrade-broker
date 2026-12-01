@@ -714,33 +714,55 @@ body {
   .route__meta { justify-content: flex-start; }
 }
 
-.delivery { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 48px; padding: clamp(24px, 3vw, 44px); }
-.delivery h3 { grid-column: 1; font-size: clamp(1.5rem, 2.4vw, 2.1rem) !important; letter-spacing: -0.02em !important; max-width: 20ch; }
-.delivery__kicker { grid-column: 1; color: var(--gold-light); font-weight: 600; order: -1; }
-.delivery__items { grid-column: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--ink-soft); }
-.delivery__items li { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent); }
-.delivery__photo { grid-column: 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-inner); margin-top: 8px; }
+/* доставка: фото буса на весь фон з акцентом праворуч, текст і компактний калькулятор (ТЗ: «Звідки», «Куди», одна цифра) зліва */
+.delivery {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 560px); align-content: center; gap: 18px;
+  min-height: 600px; padding: clamp(28px, 4vw, 60px);
+}
+.delivery__photo {
+  position: absolute; z-index: -1; top: 0; right: 0; bottom: 0;
+  width: 72%; height: 100%; object-fit: cover; object-position: 35% center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);
+  mask-image: linear-gradient(90deg, transparent 0%, black 42%);
+}
+.delivery h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem) !important; letter-spacing: -0.02em !important; max-width: 18ch; }
+.delivery__kicker { color: var(--gold-light); font-weight: 600; order: -1; }
+.delivery__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--ink-soft); }
+.delivery__items li { padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent); }
+/* компактний калькулятор: звідки — рядком, «куди» і ціна поруч, примітка й кнопка нижче */
 .delivery__calc {
-  grid-column: 2; grid-row: 1 / span 4;
-  display: grid; gap: 14px; align-content: start;
-  padding: 22px; border-radius: 20px; background: var(--plum-deep);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; align-items: end;
+  margin-top: 6px; padding: 18px; border-radius: 18px;
+  background: color-mix(in srgb, var(--plum-deep) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .delivery__field { display: grid; gap: 6px; }
+.delivery__field:first-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .delivery__label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
-.delivery__from { color: var(--text-inverse); font-size: 0.95rem; padding: 12px 16px; border-radius: 14px; background: var(--plum); }
+.delivery__from { color: var(--text-inverse); font-size: 0.95rem; }
 .delivery__select {
-  min-height: 52px; padding: 10px 44px 10px 16px; border-radius: 14px; border: 0;
+  min-height: 48px; padding: 10px 44px 10px 16px; border-radius: 14px; border: 0;
   background: var(--paper); color: var(--text); font-size: 1rem; appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 16px center; background-size: 12px;
 }
-.delivery__result { padding: 14px 0 4px; border-top: 1px dashed color-mix(in srgb, var(--gold) 40%, transparent); }
-.delivery__price { display: block; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 600; letter-spacing: -0.03em; color: var(--gold-light); }
-.delivery__note { color: var(--ink-soft); font-size: 0.9rem; margin-top: 4px; }
-.delivery__calc .pill { justify-self: start; }
+.delivery__result { display: contents; }
+.delivery__price { display: block; padding-bottom: 4px; font-size: clamp(1.6rem, 2.4vw, 2.1rem); font-weight: 600; letter-spacing: -0.03em; color: var(--gold-light); white-space: nowrap; }
+.delivery__note { grid-column: 1 / -1; color: var(--ink-soft); font-size: 0.88rem; }
+.delivery__calc .pill { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 1023.98px) {
-  .delivery { grid-template-columns: 1fr; }
-  .delivery__calc { grid-column: 1; grid-row: auto; }
+  /* телефон і планшет: фото зверху окремою смугою, текст під ним */
+  .delivery { min-height: 0; grid-template-columns: 1fr; }
+  .delivery__photo {
+    position: relative; z-index: auto; order: -2; width: calc(100% + 2 * clamp(28px, 4vw, 60px)); height: auto; aspect-ratio: 16 / 10;
+    margin: calc(-1 * clamp(28px, 4vw, 60px)) calc(-1 * clamp(28px, 4vw, 60px)) 6px;
+    -webkit-mask-image: linear-gradient(180deg, black 70%, transparent);
+    mask-image: linear-gradient(180deg, black 70%, transparent);
+  }
+}
+@media (max-width: 420px) {
+  .delivery__calc { grid-template-columns: 1fr; }
 }
 
 /* ---------- 09 · Бібліотека ---------- */
