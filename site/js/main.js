@@ -103,6 +103,33 @@
     { line: "M98 28 C 74 44, 46 38, 30 27 C 22 21, 14 20, 6 20", head: "M6 20 L 15 12 M6 20 L 16 26" },
   ];
   var SVG_NS = "http://www.w3.org/2000/svg";
+  // канцелярська кнопка-цвяшок (вид збоку з нахилом): голка, нижній фланець, ручка з перехватом, верхня шапка.
+  // Колір — currentColor (токен з CSS), об'єм — напівпрозорі світлі й темні накладки.
+  function pushPin() {
+    var s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("class", "mistake__pin");
+    s.setAttribute("viewBox", "0 0 40 64");
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("focusable", "false");
+    [
+      ["path", { d: "M20 52 L20 63", class: "pin-needle" }],
+      ["ellipse", { cx: 20, cy: 50, rx: 13, ry: 4.2, class: "pin-body" }],
+      ["ellipse", { cx: 20, cy: 50.8, rx: 13, ry: 3.4, class: "pin-dark" }],
+      ["path", { d: "M14.5 49.5 C 17 41, 17 32, 14 24 L 26 24 C 23 32, 23 41, 25.5 49.5 Z", class: "pin-body" }],
+      ["path", { d: "M21.5 49.5 C 20.5 41, 20.5 32, 23 24 L 26 24 C 23 32, 23 41, 25.5 49.5 Z", class: "pin-dark" }],
+      ["path", { d: "M15.6 46 C 17.4 39, 17.4 32, 15.4 27", class: "pin-shine" }],
+      ["path", { d: "M8 24 L8 15 A 12 4.4 0 0 1 32 15 L32 24 A 12 4.4 0 0 1 8 24 Z", class: "pin-body" }],
+      ["path", { d: "M24 27.9 A 12 4.4 0 0 0 32 24 L32 15 A 12 4.4 0 0 0 24 11.1 Z", class: "pin-dark" }],
+      ["ellipse", { cx: 20, cy: 15, rx: 12, ry: 4.4, class: "pin-body" }],
+      ["ellipse", { cx: 20, cy: 15, rx: 12, ry: 4.4, class: "pin-top" }],
+      ["path", { d: "M10.5 17.5 L10.5 23", class: "pin-shine" }],
+    ].forEach(function (d) {
+      var el = document.createElementNS(SVG_NS, d[0]);
+      for (var k in d[1]) el.setAttribute(k, d[1][k]);
+      s.appendChild(el);
+    });
+    return s;
+  }
   function svg(cls, viewBox, paths) {
     var s = document.createElementNS(SVG_NS, "svg");
     s.setAttribute("class", cls);
@@ -174,7 +201,9 @@
     var m = c().mistakes;
     fill("mistakes", m.items.map(function (it, i) {
       var t = [-1.6, 1.2, -0.8, 1.8][i];
-      return h("article", { class: "card mistake", style: "--tilt:" + [-6, 4, -3, 7][i] + "deg; --t:" + t + "deg; --card-tilt:" + t + "deg" }, [
+      var pin = ["var(--alert)", "var(--violet)", "var(--gold)", "var(--ok)"][i];
+      return h("article", { class: "card mistake", style: "--tilt:" + [-6, 4, -3, 7][i] + "deg; --t:" + t + "deg; --card-tilt:" + t + "deg; --pin:" + pin + "; --pin-tilt:" + [14, -10, 9, -16][i] + "deg" }, [
+        pushPin(),
         h("div", { class: "mistake__media" }, [
           h("img", { class: "mistake__img", src: "img/" + MISTAKE_IMG[i] + ".webp", alt: "", width: "800", height: "600", loading: "lazy", decoding: "async" }),
           h("span", { class: "mistake__stamp", "aria-hidden": "true", text: m.stamp }),
