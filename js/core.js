@@ -171,6 +171,20 @@
       return i < Broker.c.price.tiers.length ? Broker.c.price.tiers[i] : Broker.c.price.over;
     },
 
+    // Пошук бібліотеки: індекси статей, у яких запит (або основа хоча б одного слова запиту)
+    // трапляється в коді, назві чи ключових словах (keywords). Порожній запит — усі статті.
+    searchArticles: function (articles, query) {
+      var q = String(query == null ? "" : query).trim().toLowerCase();
+      var words = q.split(/\s+/).filter(function (w) { return w.length > 2; });
+      var out = [];
+      (articles || []).forEach(function (a, i) {
+        var hay = Broker.stripPh([a.code, a.title].concat(a.keywords || []).join(" ")).toLowerCase();
+        var hit = !q || hay.indexOf(q) >= 0 || words.some(function (w) { return hay.indexOf(w.slice(0, Math.max(4, w.length - 2))) >= 0; });
+        if (hit) out.push(i);
+      });
+      return out;
+    },
+
     // opts.email: true — дозволити ще й email (лід-магніт); інакше лише телефон/Telegram.
     validateContact: function (str, opts) {
       var s = String(str == null ? "" : str).trim();
@@ -216,11 +230,17 @@
         if (!panel || btn.__accordion) return;
         btn.__accordion = true;
         if (!btn.hasAttribute("aria-expanded")) btn.setAttribute("aria-expanded", "false");
-        panel.hidden = btn.getAttribute("aria-expanded") !== "true";
+        // відкритий пункт позначається класом is-open на [data-accordion-item] — замість :has() (Safari < 15.4)
+        var item = btn.closest ? btn.closest("[data-accordion-item]") : null;
+        function sync(open) {
+          panel.hidden = !open;
+          if (item) item.classList.toggle("is-open", open);
+        }
+        sync(btn.getAttribute("aria-expanded") === "true");
         function toggle() {
           var open = btn.getAttribute("aria-expanded") !== "true";
           btn.setAttribute("aria-expanded", String(open));
-          panel.hidden = !open;
+          sync(open);
         }
         btn.addEventListener("click", toggle);
         if (btn.nodeName !== "BUTTON") {
@@ -323,22 +343,28 @@
     if (save) store(KEY_PH, on ? "on" : "off");
     syncPhToggle();
   }
+  // компактний круглий перемикач з іконкою ока: підпис — aria-label і підказка при наведенні/фокусі
   function syncPhToggle() {
     if (!phBtn) return;
     var t = Broker.c.ui.phToggle, on = phOn();
+    var label = on ? t.hide : t.show;
     phBtn.setAttribute("aria-pressed", String(on));
-    phBtn.lastChild.textContent = on ? t.hide : t.show;
+    phBtn.setAttribute("aria-label", label);
+    phBtn.lastChild.textContent = label;
   }
+  var EYE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<circle class="ph-toggle__pupil" cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
   function createPhToggle() {
     phBtn = document.createElement("button");
     phBtn.type = "button";
     phBtn.className = "ph-toggle";
     phBtn.setAttribute("data-no-ph", "");
-    var dot = document.createElement("span");
-    dot.className = "ph-toggle__dot";
-    dot.setAttribute("aria-hidden", "true");
-    phBtn.appendChild(dot);
-    phBtn.appendChild(document.createElement("span"));
+    phBtn.innerHTML = EYE;
+    var tip = document.createElement("span");
+    tip.className = "ph-toggle__tip";
+    tip.setAttribute("aria-hidden", "true");
+    phBtn.appendChild(tip);
     phBtn.addEventListener("click", function () { setPh(!phOn(), true); });
     document.body.appendChild(phBtn);
   }
