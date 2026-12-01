@@ -126,10 +126,19 @@
       <h2 data-i18n="calc.title"></h2>
     </div>
     <div class="calc">
-      <div class="calc__sheet card">
-        <p class="calc__head mono" data-i18n="calc.sheetHead"></p>
+      <!-- розрахунок як касовий чек: паперова стрічка з рваними краями, рукописні підписи — на полях праворуч -->
+      <div class="calc__sheet">
+        <div class="calc__paper" aria-hidden="true"><span></span></div>
+        <div class="calc__top">
+          <img class="calc__logo" src="img/logo-light-bg.png" alt="" width="320" height="116" loading="lazy" decoding="async">
+          <p class="calc__title" data-i18n="calc.receiptTitle"></p>
+          <p class="calc__head" data-i18n="calc.sheetHead"></p>
+        </div>
         <div class="calc__rows" role="table" data-render="calcRows"></div>
-        <p class="calc__foot mono" data-i18n="calc.footer"></p>
+        <div class="calc__bottom">
+          <p class="calc__foot" data-i18n="calc.footer"></p>
+          <span class="calc__barcode" aria-hidden="true"></span>
+        </div>
       </div>
       <a class="pill pill--plum calc__cta" href="#hero"><span data-i18n="calc.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
     </div>
