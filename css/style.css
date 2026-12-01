@@ -956,7 +956,7 @@ body {
 @media (max-width: 640px) {
   .route__tab { min-height: 44px; }
   .chip--btn { min-height: 44px; }
-  .lib-all, .seo__toggle, .link-quiz, .reviews__maps, .trust__link { display: inline-flex; align-items: center; min-height: 44px; }
+  .lib-all, .seo__toggle, .link-quiz, .reviews__maps, .trust__link, .final__duty { display: inline-flex; align-items: center; min-height: 44px; }
   .footer ul { gap: 0; }
   .footer ul a { display: inline-flex; align-items: center; min-height: 44px; }
   .footer__bottom { gap: 0 28px; }
