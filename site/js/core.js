@@ -10,6 +10,7 @@
   var LANGS = ["ua", "ru"];
   var HTML_LANG = { ua: "uk", ru: "ru" };
   var KEY_LANG = "broker.lang";
+  var KEY_PH = "broker.ph"; // "on" — значення-припущення червоні; інакше виглядають як звичайний текст
   var FILE_EXT = ["pdf", "xls", "xlsx", "csv", "jpg", "jpeg", "png", "heic", "webp"];
   var FILE_MIME = /^(application\/pdf|application\/vnd\.ms-excel|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|text\/csv|image\/(jpeg|png|heic|heif|webp))$/;
   var PH_RE = /\[[^\[\]]+\]/g;
@@ -86,6 +87,7 @@
       Broker.markPlaceholders(document.body);
       Broker.faqJsonLd();
       syncLangButtons();
+      syncPhToggle();
     },
     onLang: function (cb) { langCbs.push(cb); },
 
@@ -313,6 +315,34 @@
     });
   }
 
+  // ---------- перемикач підсвітки припущень ----------
+  var phBtn = null;
+  function phOn() { return document.documentElement.getAttribute("data-ph") === "on"; }
+  function setPh(on, save) {
+    document.documentElement.setAttribute("data-ph", on ? "on" : "off");
+    if (save) store(KEY_PH, on ? "on" : "off");
+    syncPhToggle();
+  }
+  function syncPhToggle() {
+    if (!phBtn) return;
+    var t = Broker.c.ui.phToggle, on = phOn();
+    phBtn.setAttribute("aria-pressed", String(on));
+    phBtn.lastChild.textContent = on ? t.hide : t.show;
+  }
+  function createPhToggle() {
+    phBtn = document.createElement("button");
+    phBtn.type = "button";
+    phBtn.className = "ph-toggle";
+    phBtn.setAttribute("data-no-ph", "");
+    var dot = document.createElement("span");
+    dot.className = "ph-toggle__dot";
+    dot.setAttribute("aria-hidden", "true");
+    phBtn.appendChild(dot);
+    phBtn.appendChild(document.createElement("span"));
+    phBtn.addEventListener("click", function () { setPh(!phOn(), true); });
+    document.body.appendChild(phBtn);
+  }
+
   // ---------- ініціалізація ----------
   Broker.lang = detectLang();
   Broker.c = SITE.content[Broker.lang];
@@ -323,6 +353,9 @@
     Broker.applyI18n(document);
     Broker.markPlaceholders(document.body);
     applyFlags();
+    // підсвітка припущень: за замовчуванням вимкнена — видно чистий дизайн
+    setPh(store(KEY_PH) === "on" && !!SITE.flags.placeholderToggle, false);
+    if (SITE.flags.placeholderToggle && document.createElement) { createPhToggle(); syncPhToggle(); }
     Broker.faqJsonLd.call(Broker);
     syncLangButtons();
     bindLangButtons();
