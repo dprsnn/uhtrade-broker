@@ -572,7 +572,37 @@ body {
 /* ---------- 06 · Ціна помилки ---------- */
 .bento--mistakes > .mistake { grid-column: span 3; }
 /* фото зі штампом-позначкою; пояснення видно одразу, без наведення */
-.bento--mistakes > .mistake { padding: 10px 10px 22px; display: flex; flex-direction: column; gap: 12px; }
+/* дошка: світле тло з крапками, картки-полароїди прикріплені червоними канцелярськими кнопками */
+.bento--mistakes {
+  padding: clamp(32px, 4vw, 52px) clamp(18px, 3vw, 40px) clamp(28px, 3.4vw, 44px);
+  gap: clamp(30px, 3vw, 40px) clamp(18px, 2vw, 28px);
+  border-radius: var(--r-card);
+  background-color: var(--paper-2);
+  background-image: radial-gradient(color-mix(in srgb, var(--plum) 12%, transparent) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+.bento--mistakes > .mistake {
+  padding: 10px 10px 22px; display: flex; flex-direction: column; gap: 12px;
+  background: var(--paper); border-radius: 6px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--plum-deep) 12%, transparent), 0 16px 28px -16px color-mix(in srgb, var(--plum-deep) 35%, transparent);
+  transform: rotate(var(--card-tilt, 0deg));
+}
+/* кнопка: голівка з відблиском і тінню від неї на папері */
+.mistake::before {
+  content: ""; position: absolute; z-index: 2; top: -11px; left: calc(50% - 11px);
+  width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--alert) 35%, var(--paper)) 0 3px, var(--alert) 7px, color-mix(in srgb, var(--alert) 70%, var(--plum-deep)) 100%);
+  box-shadow: 0 3px 3px -1px color-mix(in srgb, var(--plum-deep) 45%, transparent);
+}
+.mistake::after {
+  content: ""; position: absolute; z-index: 1; top: 4px; left: calc(50% - 2px);
+  width: 14px; height: 6px; border-radius: 50%;
+  background: color-mix(in srgb, var(--plum-deep) 22%, transparent); filter: blur(2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bento--mistakes > .mistake { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .bento--mistakes > .mistake:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 1px 2px color-mix(in srgb, var(--plum-deep) 12%, transparent), 0 24px 36px -18px color-mix(in srgb, var(--plum-deep) 40%, transparent); }
+}
 .mistake__media { position: relative; }
 .mistake__img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-inner); }
 .mistake__stamp {
@@ -586,7 +616,7 @@ body {
 .mistake__text { font-size: 0.92rem; line-height: 1.5; color: var(--text-muted); padding: 0 8px; }
 .counter-strip { margin-top: var(--gap); font-size: 0.98rem; padding: 18px var(--pad); }
 @media (max-width: 1100px) { .bento--mistakes > .mistake { grid-column: span 6; } }
-@media (max-width: 640px) { .bento--mistakes > .mistake { grid-column: span 12; } }
+@media (max-width: 640px) { .bento--mistakes > .mistake { grid-column: span 12; --card-tilt: calc(var(--t, 0deg) * .5); } }
 
 /* ---------- 06.1 · Знайшли до відвантаження ---------- */
 .found { display: grid; gap: 20px; justify-items: start; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
@@ -899,6 +929,9 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .motion .reveal { opacity: 0; transform: translateY(28px) scale(0.985); }
   .motion .reveal.is-in { opacity: 1; transform: none; transition: opacity .8s var(--ease), transform .9s var(--ease); }
+  .motion .bento--mistakes > .mistake.reveal { transform: translateY(28px) rotate(var(--card-tilt, 0deg)); }
+  .motion .bento--mistakes > .mistake.reveal.is-in { transform: rotate(var(--card-tilt, 0deg)); }
+  .motion .bento--mistakes > .mistake.reveal.is-in:hover { transform: rotate(0deg) translateY(-4px); }
 
 
   .motion .board.is-flipping tbody tr { animation: rowIn .6s calc(var(--i, 0) * 120ms + 150ms) var(--ease) both; }
