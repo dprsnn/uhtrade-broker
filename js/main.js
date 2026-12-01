@@ -173,7 +173,8 @@
   function renderMistakes() {
     var m = c().mistakes;
     fill("mistakes", m.items.map(function (it, i) {
-      return h("article", { class: "card mistake", style: "--tilt:" + [-6, 4, -3, 7][i] + "deg" }, [
+      var t = [-1.6, 1.2, -0.8, 1.8][i];
+      return h("article", { class: "card mistake", style: "--tilt:" + [-6, 4, -3, 7][i] + "deg; --t:" + t + "deg; --card-tilt:" + t + "deg" }, [
         h("div", { class: "mistake__media" }, [
           h("img", { class: "mistake__img", src: "img/" + MISTAKE_IMG[i] + ".webp", alt: "", width: "800", height: "600", loading: "lazy", decoding: "async" }),
           h("span", { class: "mistake__stamp", "aria-hidden": "true", text: m.stamp }),
