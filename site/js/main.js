@@ -44,16 +44,6 @@
   }
 
   function renderHero() {
-    fill("invoiceRows", c().hero.invoice.rows.map(function (r, i) {
-      return h("li", { class: "inv-row", "data-row": i }, [
-        h("span", { class: "inv-row__n mono", text: pad(i + 1) }),
-        h("span", { class: "inv-row__item mono", text: r.item }),
-        h("span", { class: "inv-row__note" }, [
-          h("span", { class: "inv-row__mark", "aria-hidden": "true" }),
-          h("span", { text: r.note }),
-        ]),
-      ]);
-    }));
     fill("facts", c().hero.facts.map(function (f, i) {
       return h("li", { class: "fact" }, [h("span", { text: f })]);
     }));
@@ -86,12 +76,13 @@
 
   // предмет у кутку кожної картки ситуації (декоративний, без підпису)
   var SIT_IMG = ["sit-supplier", "sit-stuck", "sit-first", "sit-regular"];
+  var SIT_IMG_BOTTOM = [true, false, false, true]; // коробка й палета — великі в правому нижньому куті, де вільно
   var MISTAKE_IMG = ["mistake-code", "mistake-permit", "mistake-price", "mistake-docs"];
   function renderSituations() {
     var s = c().situations;
     fill("situations", s.items.map(function (it, i) {
       var urgent = !!it.urgent;
-      return h("article", { class: "card sit" + (urgent ? " sit--urgent" : "") + (i === 0 ? " sit--wide" : ""), id: "sit-" + it.id }, [
+      return h("article", { class: "card sit" + (urgent ? " sit--urgent" : "") + (i === 0 ? " sit--wide" : "") + (SIT_IMG_BOTTOM[i] ? " sit--img-bottom" : ""), id: "sit-" + it.id }, [
         h("img", { class: "sit__img", src: "img/" + SIT_IMG[i] + ".webp", alt: "", width: "180", height: "180", loading: "lazy", decoding: "async" }),
         urgent ? h("div", { class: "sit__top" }, [h("span", { class: "sit__pulse", "aria-hidden": "true" })]) : null,
         h("h3", { class: "sit__title", text: it.title }),
@@ -182,16 +173,13 @@
   function renderMistakes() {
     var m = c().mistakes;
     fill("mistakes", m.items.map(function (it, i) {
-      var id = "mistake-" + i;
       return h("article", { class: "card mistake", style: "--tilt:" + [-6, 4, -3, 7][i] + "deg" }, [
-        h("img", { class: "mistake__img", src: "img/" + MISTAKE_IMG[i] + ".webp", alt: "", width: "800", height: "600", loading: "lazy", decoding: "async" }),
-        h("h3", { class: "mistake__title", text: it.title }),
-        h("div", { class: "mistake__body" }, [
-          h("p", { class: "mistake__text", id: id, text: it.text }),
-          h("button", { class: "stamp", type: "button", "aria-expanded": "false", "aria-controls": id }, [
-            h("span", { class: "stamp__ink mono", text: m.stamp }),
-          ]),
+        h("div", { class: "mistake__media" }, [
+          h("img", { class: "mistake__img", src: "img/" + MISTAKE_IMG[i] + ".webp", alt: "", width: "800", height: "600", loading: "lazy", decoding: "async" }),
+          h("span", { class: "mistake__stamp", "aria-hidden": "true", text: m.stamp }),
         ]),
+        h("h3", { class: "mistake__title", text: it.title }),
+        h("p", { class: "mistake__text", text: it.text }),
       ]);
     }));
   }
@@ -580,15 +568,6 @@
       else if (e.key === "End") { e.preventDefault(); selectRoute(count - 1, true); }
     });
 
-    // штампи: hover/focus знімає (CSS), клік/тап/Enter перемикає
-    slot("mistakes").addEventListener("click", function (e) {
-      var st = e.target.closest(".stamp");
-      if (!st) return;
-      var open = st.getAttribute("aria-expanded") !== "true";
-      st.setAttribute("aria-expanded", String(open));
-      st.closest(".mistake").classList.toggle("is-lifted", open);
-    });
-
     // бібліотека
     var search = $("#lib-search");
     search.addEventListener("input", filterLibrary);
@@ -639,19 +618,6 @@
     if (B.reducedMotion() || /[?&]static\b/.test(window.location.search)) return;
     var root = document.documentElement;
     root.classList.add("motion");
-
-    // скан інвойсу: рядки по черзі «спалахують» позначками брокера
-    var rows = function () { return $$(".inv-row"); };
-    var i = 0;
-    function tick() {
-      var r = rows();
-      if (!r.length) return;
-      r.forEach(function (row, j) { row.classList.toggle("is-lit", j === i % r.length); });
-      i++;
-    }
-    tick();
-    var timer = window.setInterval(tick, 2400);
-    $(".hero__stack").addEventListener("focusin", function () { window.clearInterval(timer); });
 
     // м'яка поява модулів
     if (!("IntersectionObserver" in window)) return;
