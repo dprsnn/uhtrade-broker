@@ -84,11 +84,15 @@
     $$("[data-board-title]").forEach(function (el) { el.textContent = B.boardTitle(); });
   }
 
+  // предмет у кутку кожної картки ситуації (декоративний, без підпису)
+  var SIT_IMG = ["sit-supplier", "sit-stuck", "sit-first", "sit-regular"];
+  var MISTAKE_IMG = ["mistake-code", "mistake-permit", "mistake-price", "mistake-docs"];
   function renderSituations() {
     var s = c().situations;
     fill("situations", s.items.map(function (it, i) {
       var urgent = !!it.urgent;
       return h("article", { class: "card sit" + (urgent ? " sit--urgent" : "") + (i === 0 ? " sit--wide" : ""), id: "sit-" + it.id }, [
+        h("img", { class: "sit__img", src: "img/" + SIT_IMG[i] + ".webp", alt: "", width: "180", height: "180", loading: "lazy", decoding: "async" }),
         urgent ? h("div", { class: "sit__top" }, [h("span", { class: "sit__pulse", "aria-hidden": "true" })]) : null,
         h("h3", { class: "sit__title", text: it.title }),
         h("p", { class: "sit__lead", text: it.lead }),
@@ -180,6 +184,7 @@
     fill("mistakes", m.items.map(function (it, i) {
       var id = "mistake-" + i;
       return h("article", { class: "card mistake", style: "--tilt:" + [-6, 4, -3, 7][i] + "deg" }, [
+        h("img", { class: "mistake__img", src: "img/" + MISTAKE_IMG[i] + ".webp", alt: "", width: "800", height: "600", loading: "lazy", decoding: "async" }),
         h("h3", { class: "mistake__title", text: it.title }),
         h("div", { class: "mistake__body" }, [
           h("p", { class: "mistake__text", id: id, text: it.text }),
