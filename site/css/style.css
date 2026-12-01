@@ -109,9 +109,14 @@ body {
   grid-template-rows: auto auto auto;
   column-gap: clamp(24px, 4vw, 72px);
 }
+/* фон панелі: фото терміналу під фіолетовим оверлеєм — біля тексту щільніше, праворуч фото проступає */
 .hero__bg {
   grid-column: 1 / -1; grid-row: 1 / 3;
-  background: var(--plum);
+  background-color: var(--plum);
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--plum) 96%, transparent) 0%, color-mix(in srgb, var(--plum) 86%, transparent) 45%, color-mix(in srgb, var(--plum) 55%, transparent) 100%),
+    url("../img/hero-bg.webp");
+  background-size: cover; background-position: center right; background-repeat: no-repeat;
   border-radius: var(--r-card);
 }
 /* шапка на всю ширину панелі: лого вирівняне з заголовком, праворуч — лише поле --edge, щоб меню вмістилося */
@@ -326,7 +331,12 @@ body {
 }
 @media (max-width: 1023.98px) {
   .hero { grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge); column-gap: 0; }
-  .hero__bg { grid-row: 1 / 3; }
+  .hero__bg {
+    grid-row: 1 / 3; background-position: 70% center;
+    background-image:
+      linear-gradient(180deg, color-mix(in srgb, var(--plum) 90%, transparent) 0%, color-mix(in srgb, var(--plum) 80%, transparent) 55%, color-mix(in srgb, var(--plum) 60%, transparent) 100%),
+      url("../img/hero-bg.webp");
+  }
   .topbar { grid-column: 2; margin-inline: 0; }
   .hero__copy { grid-column: 2; padding: 40px 0 120px; }
   .hero__stack { grid-column: 2; grid-row: 3; margin: -96px 0 0; --float: 5px; }
@@ -432,7 +442,12 @@ body {
 .bento--situations > .sit:nth-child(2) { grid-column: span 5; }
 .bento--situations > .sit:nth-child(3) { grid-column: span 5; }
 .bento--situations > .sit:nth-child(4) { grid-column: span 7; }
-.sit { display: flex; flex-direction: column; gap: 14px; }
+.sit { position: relative; display: flex; flex-direction: column; gap: 14px; }
+/* предмет у правому верхньому куті; заголовок і вступ звільняють під нього місце */
+.sit__img { position: absolute; top: clamp(14px, 1.6vw, 22px); right: clamp(14px, 1.6vw, 22px); width: clamp(84px, 9vw, 128px); height: auto; pointer-events: none; filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--plum-deep) 22%, transparent)); }
+.sit__title, .sit__lead { padding-right: clamp(92px, 10vw, 140px); }
+.sit--urgent .sit__top { justify-content: flex-start; margin-bottom: 0; }
+@media (max-width: 640px) { .sit__lead { padding-right: 0; } }
 .sit__top { display: flex; justify-content: flex-end; margin-bottom: -10px; }
 .sit__title { font-size: clamp(1.35rem, 2vw, 1.75rem) !important; letter-spacing: -0.02em !important; max-width: 22ch; }
 .sit__lead { font-size: 1.02rem; max-width: 52ch; }
@@ -552,6 +567,7 @@ body {
 /* ---------- 06 · Ціна помилки ---------- */
 .bento--mistakes > .mistake { grid-column: span 3; }
 .mistake { display: grid; grid-template-rows: auto auto 1fr; gap: 12px; }
+.mistake__img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-inner); }
 .mistake__title { font-size: 1.2rem !important; min-height: 2.4em; }
 /* padding-bottom — «паркінг» знятого штампа під текстом: він не накриває ні заголовок, ні пояснення */
 .mistake__body { position: relative; min-height: 220px; padding-bottom: 64px; }
@@ -687,6 +703,7 @@ body {
 .delivery__kicker { grid-column: 1; color: var(--gold-light); font-weight: 600; order: -1; }
 .delivery__items { grid-column: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--ink-soft); }
 .delivery__items li { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent); }
+.delivery__photo { grid-column: 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-inner); margin-top: 8px; }
 .delivery__calc {
   grid-column: 2; grid-row: 1 / span 4;
   display: grid; gap: 14px; align-content: start;
