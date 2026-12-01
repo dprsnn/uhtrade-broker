@@ -439,10 +439,15 @@ body {
 .calc__sheet { --z: 14px; position: relative; width: 100%; }
 /* ПК: права половина — поля документа: заголовок угорі, підписи посередині, кнопка внизу */
 @media (min-width: 861px) {
-  #calc { display: grid; grid-template-columns: var(--rw) minmax(0, 1fr); }
+  #calc { display: grid; grid-template-columns: var(--rw) minmax(0, 600px); justify-content: center; }
   #calc > .block__head { grid-column: 2; grid-row: 1; align-self: start; position: relative; z-index: 2; display: block; margin: 34px 0 0; padding-left: 76px; }
   #calc > .calc { grid-column: 1 / -1; grid-row: 1; position: relative; }
   .calc__cta { position: absolute; left: calc(var(--rw) + 76px); bottom: 64px; }
+}
+@media (min-width: 861px) and (max-width: 1199.98px) { #calc { --rw: 520px; } }
+/* телефон: заголовок блоку в два рядки */
+@media (max-width: 860px) {
+  #calc > .block__head h2 { max-width: none; font-size: clamp(1.55rem, 6.6vw, 2.4rem); }
 }
 .calc__paper {
   position: absolute; top: 0; bottom: 0; left: 0; width: var(--rw); pointer-events: none;
