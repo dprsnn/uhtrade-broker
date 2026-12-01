@@ -30,7 +30,7 @@
 <body>
 <div class="sheet">
 
-  <!-- 01 · Hero: темна панель-модуль; праворуч дві картки (рентген і завантаження) левітують, перетинаючи її нижню межу -->
+  <!-- 01 · Hero: темна панель-модуль; картка завантаження інвойсу перетинає її нижню межу -->
   <section id="hero" class="hero">
     <div class="hero__bg" aria-hidden="true"></div>
 
@@ -77,7 +77,7 @@
           <input class="field__input" name="contact" type="text" autocomplete="tel" data-i18n-attr="placeholder:hero.contact.placeholder" aria-describedby="hero-contact-err">
           <span class="field-error" id="hero-contact-err" data-contact-error hidden></span>
         </label>
-        <button class="btn btn--plum" type="submit"><span data-i18n="hero.submit"></span><span class="pill__arrow" aria-hidden="true"></span></button>
+        <button class="btn btn--plum btn--arrow" type="submit"><span data-i18n="hero.submit"></span><span class="pill__arrow" aria-hidden="true"></span></button>
         <button class="link-quiz" type="button" data-open-quiz data-i18n="hero.quizLink"></button>
         <div class="sent" data-sent hidden tabindex="-1">
           <p class="sent__title" data-i18n="hero.sent.title"></p>
@@ -155,8 +155,9 @@
         <label class="price-meter__label" for="price-range" data-i18n="price.sliderLabel"></label>
         <div class="price-meter__count"><output class="mono" id="price-count" for="price-range">5</output> <span data-i18n="price.unit"></span> <span class="price-meter__range" data-price-range></span></div>
         <output class="price-meter__value mono" for="price-range" data-price-value aria-live="polite"></output>
-        <input class="range" id="price-range" type="range" min="1" max="100" step="1" value="5">
-        <div class="range__scale mono" aria-hidden="true"><span>1</span><span>5</span><span>20</span><span>50</span><span>100</span></div>
+        <input class="range" id="price-range" type="range" min="1" max="101" step="1" value="5">
+        <!-- мітка стоїть під своїм значенням: --p = (v − 1) / 100; 101 — «понад 100» -->
+        <div class="range__scale mono" aria-hidden="true"><span data-v="1" style="--p: 0%">1</span><span data-v="20" style="--p: 19%">20</span><span data-v="50" style="--p: 49%">50</span><span data-v="101" style="--p: 100%">100+</span></div>
         <p class="price-meter__caption" data-i18n="price.caption"></p>
       </div>
       <div class="card price-col">
@@ -304,7 +305,7 @@
       <div class="final__copy">
         <h2 data-i18n="finalCta.title"></h2>
         <p data-i18n="finalCta.text"></p>
-        <p class="final__hours" data-i18n="finalCta.hours"></p>
+        <p class="final__hours"><span data-i18n="finalCta.hours"></span> <a class="final__duty mono" data-i18n="finalCta.dutyPhone" data-i18n-attr="href:finalCta.dutyPhoneHref"></a></p>
       </div>
       <form class="final__sheet" data-lead-form="final" novalidate>
         <label class="drop drop--empty" for="final-file" data-drop>
@@ -320,7 +321,8 @@
           <input class="field__input" name="contact" type="text" autocomplete="tel" data-i18n-attr="placeholder:hero.contact.placeholder" aria-describedby="final-err">
           <span class="field-error" id="final-err" data-contact-error hidden></span>
         </label>
-        <button class="btn btn--plum" type="submit"><span data-i18n="finalCta.submit"></span><span class="pill__arrow" aria-hidden="true"></span></button>
+        <button class="btn btn--plum btn--arrow" type="submit"><span data-i18n="finalCta.submit"></span><span class="pill__arrow" aria-hidden="true"></span></button>
+        <button class="link-quiz" type="button" data-open-quiz data-i18n="hero.quizLink"></button>
         <div class="sent" data-sent hidden tabindex="-1">
           <p class="sent__title" data-i18n="hero.sent.title"></p>
           <p data-i18n="hero.sent.text"></p>

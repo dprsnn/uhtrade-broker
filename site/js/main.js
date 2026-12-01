@@ -35,9 +35,13 @@
   var c = function () { return B.c; };
 
   // ---------- рендер ----------
+  // у тижневому режимі пункт «Табло» називається як блок («Тиждень на митниці» → «Тиждень»)
+  function navLabel(m) {
+    return m.href === "#board" && B.flags.boardMode === "weekly" ? c().board.navWeekly : m.label;
+  }
   function renderHeader() {
     fill("menu", c().header.menu.map(function (m) {
-      var li = h("li", m.href === "#board" ? { "data-flag": "boardEnabled" } : null, [h("a", { href: m.href, text: m.label })]);
+      var li = h("li", m.href === "#board" ? { "data-flag": "boardEnabled" } : null, [h("a", { href: m.href, text: navLabel(m) })]);
       if (m.href === "#board" && !B.flags.boardEnabled) li.hidden = true;
       return li;
     }));
@@ -191,13 +195,17 @@
     var n = Number(input.value);
     var tier = B.priceTier(n);
     var p = c().price;
-    $("#price-count").textContent = String(n);
-    $("[data-price-range]").textContent = "· " + (tier < p.tierRanges.length ? p.tierRanges[tier] : p.overRange);
+    // крайнє значення (max = 101) — «понад 100»: лічильник показує «100+», а не 101
+    var over = tier >= p.tierRanges.length;
+    var count = over ? "100+" : String(n);
+    $("#price-count").textContent = count;
+    $("[data-price-range]").textContent = "· " + (over ? p.overRange : p.tierRanges[tier]);
     var out = $("[data-price-value]");
     out.textContent = B.priceText(n);
     B.markPlaceholders(out);
-    input.setAttribute("aria-valuetext", B.stripPh(n + " " + p.unit + " — " + B.priceText(n)));
-    input.style.setProperty("--fill", ((n - 1) / 99 * 100).toFixed(2) + "%");
+    input.setAttribute("aria-valuetext", B.stripPh(count + " " + p.unit + " — " + B.priceText(n)));
+    var min = Number(input.min) || 1, max = Number(input.max) || 101;
+    input.style.setProperty("--fill", ((n - min) / (max - min) * 100).toFixed(2) + "%");
   }
 
   function renderMistakes() {
@@ -320,7 +328,7 @@
     var l = c().library;
     fill("tags", l.tags.map(function (t) { return h("li", null, [h("button", { class: "chip chip--btn", type: "button", "data-tag": t, text: t })]); }));
     fill("articles", l.articles.map(function (a, i) {
-      return h("a", { class: "card article" + (i === 0 ? " article--feature" : ""), href: l.allHref, "data-search": (a.code + " " + a.title).toLowerCase() }, [
+      return h("a", { class: "card article" + (i === 0 ? " article--feature" : ""), href: l.allHref }, [
         h("span", { class: "article__code mono" }, [h("mark", { text: a.code })]),
         h("span", { class: "article__title", text: a.title }),
         h("span", { class: "article__foot" }, [h("span", { class: "mono", text: a.readTime }), arrow()]),
@@ -330,22 +338,17 @@
   }
   function filterLibrary() {
     var q = ($("#lib-search").value || "").trim().toLowerCase();
-    var words = q.split(/\s+/).filter(function (w) { return w.length > 2; });
-    var any = false;
-    $$(".article").forEach(function (a) {
-      var hay = a.getAttribute("data-search");
-      var hit = !q || hay.indexOf(q) >= 0 || words.some(function (w) { return hay.indexOf(w.slice(0, Math.max(4, w.length - 2))) >= 0; });
-      a.hidden = !hit;
-      if (hit) any = true;
-    });
-    $("[data-lib-empty]").hidden = any;
+    // збіг — по коду, назві й ключових словах статті (Broker.searchArticles)
+    var hits = B.searchArticles(c().library.articles, q);
+    $$(".article").forEach(function (a, i) { a.hidden = hits.indexOf(i) < 0; });
+    $("[data-lib-empty]").hidden = hits.length > 0;
     $$("[data-tag]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-tag").toLowerCase() === q)); });
   }
 
   function renderFaq() {
     fill("faq", c().faq.items.map(function (it, i) {
       var pid = "faq-a-" + i;
-      return h("div", { class: "card faq__item" }, [
+      return h("div", { class: "card faq__item", "data-accordion-item": true }, [
         h("h3", { class: "faq__q" }, [
           h("button", { type: "button", "data-accordion-trigger": true, "aria-controls": pid, "aria-expanded": i === 0 ? "true" : "false", id: "faq-q-" + i }, [
             h("span", { class: "faq__text", text: it.q }),
@@ -364,7 +367,7 @@
     fill("footer", [
       col(f.headings[0], f.legal.map(function (t) { return h("li", { text: t }); }).concat([h("li", { class: "footer__tag", text: c().header.tagline })])),
       col(f.headings[1], f.nav.map(function (n) {
-        var li = h("li", n.href === "#board" ? { "data-flag": "boardEnabled" } : null, [h("a", { href: n.href, text: n.label })]);
+        var li = h("li", n.href === "#board" ? { "data-flag": "boardEnabled" } : null, [h("a", { href: n.href, text: navLabel(n) })]);
         if (n.href === "#board" && !B.flags.boardEnabled) li.hidden = true;
         return li;
       })),
@@ -415,6 +418,14 @@
     var last = quiz.step === q.steps.length;
     $("[data-quiz-next]").hidden = last;
     $("[data-quiz-submit]").hidden = !last;
+    syncQuizNext();
+  }
+  // «Далі» неактивна, поки на кроці не обрано варіант і не написано свій
+  function syncQuizNext() {
+    var form = $("[data-quiz]");
+    var answered = !!$('.quiz__body input[type="radio"]:checked', form) ||
+      $$('.quiz__body input[type="text"]', form).some(function (i) { return i.name !== "contact" && i.value.trim(); });
+    $("[data-quiz-next]").disabled = !answered;
   }
   function saveQuizStep() {
     var form = $("[data-quiz]");
@@ -507,6 +518,7 @@
           btn.removeAttribute("aria-busy");
           var sent = $("[data-sent]", form);
           form.classList.add("is-sent");
+          host.classList.add("is-sent"); // hero: ховає зону файлу в .upload-card (без :has — Safari < 15.4)
           sent.hidden = false;
           sent.focus();
         });
@@ -537,7 +549,10 @@
     $$("[data-open-quiz]").forEach(function (b) { b.addEventListener("click", open); });
     $("[data-quiz-close]").addEventListener("click", close);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+    form.addEventListener("input", syncQuizNext);
+    form.addEventListener("change", syncQuizNext);
     $("[data-quiz-next]").addEventListener("click", function () {
+      if ($("[data-quiz-next]").disabled) return;
       saveQuizStep(); quiz.step = Math.min(quiz.step + 1, c().quiz.steps.length); renderQuiz();
       var first = $(".quiz__body input", form); if (first) first.focus();
     });
@@ -639,6 +654,8 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         bar.classList.toggle("is-shown", !entries[0].isIntersecting);
+        // на телефоні перемикач підсвітки теж з'являється після першого екрана — не лягає на форму hero
+        document.documentElement.classList.toggle("is-past-hero", !entries[0].isIntersecting);
       }, { threshold: 0 }).observe(hero);
     } else {
       bar.classList.add("is-shown");
