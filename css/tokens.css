@@ -1,0 +1,66 @@
+/* Спільні токени сайту.
+   Палітра — дослівно з promt.md §3 (знято з uhtrade.com.ua). Новий колір у варіанті = дефект;
+   похідні відтінки — лише color-mix() або прозорість від цих токенів. */
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap");
+
+:root {
+  /* Фіолетова база УХТ */
+  --plum:        #2F1040;  /* головний темний колір: hero, табло, темні картки, футер */
+  --plum-deep:   #1F0A2E;  /* найтемніше тло, тіні, тло під табло */
+  --plum-2:      #3E1A55;  /* темна картка на --plum, ховер */
+  --violet:      #51176D;  /* світіння й градієнти в темних секціях, не для тексту */
+
+  /* Золото логотипа — відтінки зняті з самого лого (замовник: коричневий «виглядає брудно на фіолетовому», 2026-12-01) */
+  --gold-light:  #F2CD8E;  /* світла частина кільця, текст на --plum */
+  --gold:        #D4A35A;  /* основний акцент: табло, цифри на темному, бордери, іконки */
+  --bronze:      #9A6430;  /* темна частина кільця; рукописні підписи на білому (контраст ≈5:1) */
+  --gold-soft:   #F7EBD6;  /* маркер-виділення під темним текстом на білому */
+
+  /* Світла база */
+  --paper:       #FFFFFF;
+  --paper-2:     #F7F4F8;  /* світла смуга секції з ледь фіолетовим відтінком */
+  --line:        #E7E1EA;  /* роздільники, бордери на світлому */
+
+  /* Текст */
+  --text:        #1F0A2E;  /* основний текст: глибокий фіолетовий, не чорний */
+  --text-muted:  #6E6475;
+  --text-inverse: #FFFFFF;
+
+  /* Лише статуси */
+  --alert:       #D93A3A;  /* «Вантаж стоїть», ЗАТРИМАНО, термінове */
+  --ok:          #2E9E6A;  /* ВИПУЩЕНО */
+
+  /* Фірмовий градієнт: лише логотип і 1–2 фірмові елементи (смуга сканера) */
+  --gold-gradient: linear-gradient(90deg, var(--gold-light), var(--gold), var(--bronze));
+
+  /* Шрифт один — Onest; моноширинний прибрано за рішенням замовника («надто аїшний»), цифри — табличні (.mono) */
+  --font-sans: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Базовий reset — мінімальний, щоб не диктувати варіантам композицію */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+img, svg, video { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 0.2em; }
+.mono { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+::selection { background: var(--gold-soft); color: var(--text); }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}

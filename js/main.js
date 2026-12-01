@@ -1,0 +1,703 @@
+/* Варіант C · Модулі — рендер блоків із window.SITE через window.Broker.
+   Тексти лише з контенту; розмітка списків перебудовується при зміні мови й прапорців. */
+(function (window, document) {
+  "use strict";
+
+  var B = window.Broker;
+  if (!B) return;
+
+  // ---------- helpers ----------
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function h(tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "text") el.textContent = attrs[k];
+      else if (k === "class") el.className = attrs[k];
+      else el.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    (children || []).forEach(function (c) {
+      if (c == null) return;
+      el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return el;
+  }
+  function slot(name) { return $('[data-render="' + name + '"]'); }
+  function fill(name, nodes) {
+    var el = slot(name);
+    if (!el) return;
+    el.textContent = "";
+    nodes.forEach(function (n) { if (n != null) el.appendChild(n); });
+  }
+  function arrow() { return h("span", { class: "pill__arrow", "aria-hidden": "true" }); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var c = function () { return B.c; };
+
+  // ---------- рендер ----------
+  function renderHeader() {
+    fill("menu", c().header.menu.map(function (m) {
+      var li = h("li", m.href === "#board" ? { "data-flag": "boardEnabled" } : null, [h("a", { href: m.href, text: m.label })]);
+      if (m.href === "#board" && !B.flags.boardEnabled) li.hidden = true;
+      return li;
+    }));
+  }
+
+  function renderHero() {
+    fill("invoiceRows", c().hero.invoice.rows.map(function (r, i) {
+      return h("li", { class: "inv-row", "data-row": i }, [
+        h("span", { class: "inv-row__n mono", text: pad(i + 1) }),
+        h("span", { class: "inv-row__item mono", text: r.item }),
+        h("span", { class: "inv-row__note" }, [
+          h("span", { class: "inv-row__mark", "aria-hidden": "true" }),
+          h("span", { text: r.note }),
+        ]),
+      ]);
+    }));
+    fill("facts", c().hero.facts.map(function (f, i) {
+      return h("li", { class: "fact" }, [h("span", { text: f })]);
+    }));
+  }
+
+  // Табло C — без колонки «Статус» (G04): останню колонку не показуємо, дані в content лишаються для A і B.
+  function renderBoard() {
+    var b = c().board;
+    var w = B.flags.boardMode === "weekly" ? b.weekly : null; // тижневий режим: день замість часу, усі рядки — завершені випуски
+    var cols = b.columns.slice(0, 4);
+    if (w) cols[0] = w.firstColumn;
+    $$("[data-board-sub]").forEach(function (el) { el.textContent = w ? w.subtitle : b.subtitle; });
+    fill("boardHead", cols.map(function (col) { return h("th", { scope: "col", text: col }); }));
+    fill("boardRows", b.rows.map(function (r, i) {
+      return h("tr", { style: "--i:" + i }, [
+        h("td", { class: "mono", "data-label": cols[0], text: w ? w.rows[i].day : r.time }),
+        h("td", { "data-label": cols[1], text: r.cargo }),
+        h("td", { class: "mono", "data-label": cols[2], text: r.route }),
+        h("td", { class: "mono", "data-label": cols[3], text: w ? w.rows[i].duration : r.duration }),
+      ]);
+    }));
+    fill("boardCounters", b.counters.map(function (k, i) {
+      return h("div", { class: "card counter" + (i === 2 ? " counter--worst" : "") }, [
+        h("p", { class: "counter__value mono", text: k.value }),
+        h("p", { class: "counter__label", text: k.label }),
+      ]);
+    }));
+    $$("[data-board-title]").forEach(function (el) { el.textContent = B.boardTitle(); });
+  }
+
+  function renderSituations() {
+    var s = c().situations;
+    fill("situations", s.items.map(function (it, i) {
+      var urgent = !!it.urgent;
+      return h("article", { class: "card sit" + (urgent ? " sit--urgent" : "") + (i === 0 ? " sit--wide" : ""), id: "sit-" + it.id }, [
+        urgent ? h("div", { class: "sit__top" }, [h("span", { class: "sit__pulse", "aria-hidden": "true" })]) : null,
+        h("h3", { class: "sit__title", text: it.title }),
+        h("p", { class: "sit__lead", text: it.lead }),
+        h("ul", { class: "ticks" }, it.points.map(function (p) { return h("li", { text: p }); })),
+        h("p", { class: "sit__foot mono", text: it.footnote }),
+        h("a", { class: "pill " + (urgent ? "pill--alert" : "pill--plum"), href: it.ctaHref }, [h("span", { text: it.cta }), arrow()]),
+      ]);
+    }));
+    fill("also", s.also.map(function (a) { return h("li", { class: "chip", text: a }); }));
+  }
+
+  // Рукописні стрілки від підпису до суми: три форми по черзі, щоб не виглядали штампом.
+  // Малюються справа (підпис) наліво (сума); наконечник — на лівому кінці.
+  var HAND_ARROWS = [
+    { line: "M98 30 C 82 40, 58 42, 42 32 S 20 16, 6 20", head: "M6 20 L 16 12 M6 20 L 17 25" },
+    { line: "M98 24 C 82 9, 54 6, 35 12 C 23 16, 14 19, 6 20", head: "M6 20 L 15 13 M6 20 L 15 27" },
+    { line: "M98 28 C 74 44, 46 38, 30 27 C 22 21, 14 20, 6 20", head: "M6 20 L 15 12 M6 20 L 16 26" },
+  ];
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function svg(cls, viewBox, paths) {
+    var s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("class", cls);
+    s.setAttribute("viewBox", viewBox);
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("focusable", "false");
+    paths.forEach(function (d) {
+      var p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", d);
+      s.appendChild(p);
+    });
+    return s;
+  }
+
+  function renderCalc() {
+    var k = c().calc;
+    var notesByRow = {};
+    k.notes.forEach(function (n, i) { notesByRow[n.row] = { text: n.text, i: i }; });
+    var head = h("div", { class: "calc-row calc-row--head", role: "row" }, [
+      h("span", { role: "columnheader", text: k.columns[0] }),
+      h("span", { role: "columnheader", class: "calc-row__v", text: k.columns[1] }),
+    ]);
+    fill("calcRows", [head].concat(k.rows.map(function (r, i) {
+      var note = notesByRow[i];
+      var arrow = note && HAND_ARROWS[note.i % HAND_ARROWS.length];
+      return h("div", { class: "calc-row" + (r.total ? " calc-row--total" : "") + (note ? " calc-row--noted" : ""), role: "row", style: note ? "--i:" + note.i : null }, [
+        h("span", { class: "calc-row__l", role: "cell", text: r.label }),
+        h("span", { class: "calc-row__v mono", role: "cell" }, [
+          h("mark", { text: r.value }),
+          note ? svg("calc-row__circle", "0 0 120 40", ["M60 3 C 92 2, 117 9, 116 20 C 115 32, 86 38, 56 37 C 26 36, 4 30, 5 19 C 6 9, 30 3, 66 5"]) : null,
+        ]),
+        note ? h("aside", { class: "calc-note" }, [
+          svg("calc-note__arrow", "0 0 104 48", [arrow.line, arrow.head]),
+          h("span", { class: "calc-note__n", text: pad(note.i + 1) }),
+          h("span", { class: "calc-note__text", text: note.text }),
+        ]) : null,
+      ]);
+    })));
+  }
+
+  function renderPrice() {
+    var p = c().price;
+    fill("included", p.included.items.map(function (t) { return h("li", { text: t }); }));
+    fill("external", p.external.items.map(function (t) { return h("li", { text: t }); }));
+    fill("extras", p.extras.map(function (t) {
+      var i = t.lastIndexOf(":");
+      return i > 0
+        ? h("li", null, [h("span", { text: t.slice(0, i) }), h("span", { class: "mono extras__v", text: t.slice(i + 1).trim() })])
+        : h("li", { text: t });
+    }));
+    updatePrice();
+  }
+  function updatePrice() {
+    var input = $("#price-range");
+    if (!input) return;
+    var n = Number(input.value);
+    var tier = B.priceTier(n);
+    var p = c().price;
+    $("#price-count").textContent = String(n);
+    $("[data-price-range]").textContent = "· " + (tier < p.tierRanges.length ? p.tierRanges[tier] : p.overRange);
+    var out = $("[data-price-value]");
+    out.textContent = B.priceText(n);
+    B.markPlaceholders(out);
+    input.setAttribute("aria-valuetext", B.stripPh(n + " " + p.unit + " — " + B.priceText(n)));
+    input.style.setProperty("--fill", ((n - 1) / 99 * 100).toFixed(2) + "%");
+  }
+
+  function renderMistakes() {
+    var m = c().mistakes;
+    fill("mistakes", m.items.map(function (it, i) {
+      var id = "mistake-" + i;
+      return h("article", { class: "card mistake", style: "--tilt:" + [-6, 4, -3, 7][i] + "deg" }, [
+        h("h3", { class: "mistake__title", text: it.title }),
+        h("div", { class: "mistake__body" }, [
+          h("p", { class: "mistake__text", id: id, text: it.text }),
+          h("button", { class: "stamp", type: "button", "aria-expanded": "false", "aria-controls": id }, [
+            h("span", { class: "stamp__ink mono", text: m.stamp }),
+          ]),
+        ]),
+      ]);
+    }));
+  }
+
+  function renderFound() {
+    var f = c().foundBefore;
+    fill("foundHead", f.columns.map(function (col) { return h("th", { scope: "col", text: col }); }));
+    fill("foundRows", f.rows.map(function (r) {
+      return h("tr", null, r.map(function (cell, j) {
+        return h("td", { class: j === 2 ? "mono" : null, "data-label": f.columns[j], text: cell });
+      }));
+    }));
+  }
+
+  function renderBrokers() {
+    var b = c().brokers;
+    fill("brokers", b.items.map(function (it, i) {
+      // компактна картка без фото: аватар-кружок з ініціалами (сюди стане фото) поруч з іменем
+      return h("article", { class: "card idcard" }, [
+        h("div", { class: "idcard__head" }, [
+          h("div", { class: "idcard__photo", "aria-hidden": "true" }, [h("span", { class: "idcard__initials", text: it.initials })]),
+          h("div", null, [
+            h("h3", { class: "idcard__name", text: it.name }),
+            h("p", { class: "idcard__since", text: it.since }),
+          ]),
+        ]),
+        h("div", { class: "idcard__body" }, [
+          h("p", { class: "idcard__focus", text: it.focus }),
+          h("p", { class: "idcard__count mono", text: it.count }),
+          h("a", { class: "pill pill--plum", href: it.ctaHref }, [h("span", { text: it.cta }), arrow()]),
+        ]),
+      ]);
+    }));
+    fill("reviews", c().reviews.items.map(function (r, i) {
+      return h("figure", { class: "card review" }, [
+        h("blockquote", { class: "review__quote", text: r.quote }),
+        h("figcaption", null, [h("span", { class: "review__author", text: r.author }), h("span", { class: "review__meta mono", text: r.meta })]),
+      ]);
+    }));
+  }
+
+  // Маршрут: вкладки-напрямки, під ними — етапи від відправлення до складу
+  var activeRoute = 0;
+  function renderRoutes() {
+    var r = c().routes;
+    fill("routeTabs", r.lines.map(function (line, i) {
+      return h("button", {
+        class: "route__tab", type: "button", role: "tab", id: "route-tab-" + i, text: line.tab,
+        "aria-selected": String(i === activeRoute), "aria-controls": "route-panel", tabindex: i === activeRoute ? "0" : "-1",
+      });
+    }));
+    renderRouteDetail();
+
+    var d = c().delivery;
+    fill("deliveryItems", d.items.map(function (t) { return h("li", { text: t }); }));
+    var sel = slot("deliveryTo");
+    var keep = sel.selectedIndex > 0 ? sel.selectedIndex : 0;
+    fill("deliveryTo", d.to.options.map(function (o, i) { return h("option", { value: String(i), text: o.label }); }));
+    sel.selectedIndex = keep;
+    updateDelivery();
+  }
+  function renderRouteDetail() {
+    var r = c().routes;
+    var line = r.lines[activeRoute];
+    var noPartner = line.needsPartner && !B.flags.carrierPartner;
+    var panel = slot("routeDetail");
+    panel.setAttribute("aria-labelledby", "route-tab-" + activeRoute);
+    var last = line.stops.length - 1;
+    fill("routeDetail", [
+      h("ol", { class: "route__line" }, line.stops.map(function (st, i) {
+        return h("li", { class: "route__stop" + (i === 0 ? " route__stop--from" : "") + (i === last ? " route__stop--to" : ""), style: "--i:" + i }, [
+          h("span", { class: "route__dot", "aria-hidden": "true" }),
+          h("span", { class: "route__kind", text: st.kind }),
+          h("span", { class: "route__name", text: st.name }),
+        ]);
+      })),
+      h("div", { class: "route__foot" }, [
+        h("p", { class: "route__text", text: line.text }),
+        h("div", { class: "route__meta" }, [
+          line.term ? h("p", { class: "route__term mono", text: line.term }) : null,
+          noPartner ? h("a", { class: "pill pill--plum", href: "#hero" }, [h("span", { text: r.ctaNoPartner }), arrow()]) : null,
+        ]),
+      ]),
+    ]);
+  }
+  function selectRoute(i, focusTab) {
+    activeRoute = i;
+    $$(".route__tab").forEach(function (t, j) {
+      t.setAttribute("aria-selected", String(j === i));
+      t.tabIndex = j === i ? 0 : -1;
+      if (j === i && focusTab) t.focus();
+    });
+    renderRouteDetail();
+    B.markPlaceholders(slot("routeDetail"));
+  }
+  function updateDelivery() {
+    var sel = slot("deliveryTo");
+    var opt = c().delivery.to.options[sel.selectedIndex] || c().delivery.to.options[0];
+    var out = $("[data-delivery-price]");
+    out.textContent = opt.price;
+    B.markPlaceholders(out);
+  }
+
+  function renderLibrary() {
+    var l = c().library;
+    fill("tags", l.tags.map(function (t) { return h("li", null, [h("button", { class: "chip chip--btn", type: "button", "data-tag": t, text: t })]); }));
+    fill("articles", l.articles.map(function (a, i) {
+      return h("a", { class: "card article" + (i === 0 ? " article--feature" : ""), href: l.allHref, "data-search": (a.code + " " + a.title).toLowerCase() }, [
+        h("span", { class: "article__code mono" }, [h("mark", { text: a.code })]),
+        h("span", { class: "article__title", text: a.title }),
+        h("span", { class: "article__foot" }, [h("span", { class: "mono", text: a.readTime }), arrow()]),
+      ]);
+    }));
+    filterLibrary();
+  }
+  function filterLibrary() {
+    var q = ($("#lib-search").value || "").trim().toLowerCase();
+    var words = q.split(/\s+/).filter(function (w) { return w.length > 2; });
+    var any = false;
+    $$(".article").forEach(function (a) {
+      var hay = a.getAttribute("data-search");
+      var hit = !q || hay.indexOf(q) >= 0 || words.some(function (w) { return hay.indexOf(w.slice(0, Math.max(4, w.length - 2))) >= 0; });
+      a.hidden = !hit;
+      if (hit) any = true;
+    });
+    $("[data-lib-empty]").hidden = any;
+    $$("[data-tag]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-tag").toLowerCase() === q)); });
+  }
+
+  function renderFaq() {
+    fill("faq", c().faq.items.map(function (it, i) {
+      var pid = "faq-a-" + i;
+      return h("div", { class: "card faq__item" }, [
+        h("h3", { class: "faq__q" }, [
+          h("button", { type: "button", "data-accordion-trigger": true, "aria-controls": pid, "aria-expanded": i === 0 ? "true" : "false", id: "faq-q-" + i }, [
+            h("span", { class: "faq__text", text: it.q }),
+            h("span", { class: "faq__icon", "aria-hidden": "true" }),
+          ]),
+        ]),
+        h("div", { class: "faq__a", id: pid, role: "region", "aria-labelledby": "faq-q-" + i }, [h("p", { text: it.a })]),
+      ]);
+    }));
+    B.initAccordion(slot("faq"));
+  }
+
+  function renderFooter() {
+    var f = c().footer;
+    function col(title, items) { return h("div", { class: "footer__col" }, [h("h3", { class: "footer__h", text: title }), h("ul", null, items)]); }
+    fill("footer", [
+      col(f.headings[0], f.legal.map(function (t) { return h("li", { text: t }); }).concat([h("li", { class: "footer__tag", text: c().header.tagline })])),
+      col(f.headings[1], f.nav.map(function (n) {
+        var li = h("li", n.href === "#board" ? { "data-flag": "boardEnabled" } : null, [h("a", { href: n.href, text: n.label })]);
+        if (n.href === "#board" && !B.flags.boardEnabled) li.hidden = true;
+        return li;
+      })),
+      col(f.headings[2], f.address.map(function (t) { return h("li", { text: t }); }).concat([h("li", null, [h("a", { href: f.maps.href, text: f.maps.label })])])),
+      col(f.headings[3], f.contacts.map(function (k) { return h("li", null, [h("a", { href: k.href, text: k.label })]); })),
+    ]);
+    fill("footerBottom", [h("span", { class: "footer__hint", text: c().ui.placeholderHint })].concat(
+      f.bottom.map(function (b) { return h("a", { href: b.href, text: b.label }); })));
+  }
+
+  // Квіз: 3 кроки + контакт
+  var quiz = { step: 0, answers: ["", "", ""] };
+  function renderQuiz() {
+    var q = c().quiz;
+    var total = q.steps.length + 1;
+    var body = [];
+    if (quiz.step < q.steps.length) {
+      var st = q.steps[quiz.step];
+      var fs = h("fieldset", { class: "quiz__fs" }, [h("legend", { class: "quiz__q", text: st.question })]);
+      var opts = h("div", { class: "quiz__opts" });
+      st.options.forEach(function (o, i) {
+        var id = "qo-" + quiz.step + "-" + i;
+        opts.appendChild(h("label", { class: "quiz__opt", for: id }, [
+          h("input", { type: "radio", name: "q" + quiz.step, id: id, value: o, checked: quiz.answers[quiz.step] === o }),
+          h("span", { text: o }),
+        ]));
+      });
+      fs.appendChild(opts);
+      if (st.freeText) {
+        var isFree = quiz.answers[quiz.step] && st.options.indexOf(quiz.answers[quiz.step]) < 0;
+        fs.appendChild(h("label", { class: "field quiz__free" }, [
+          h("span", { class: "field__label", text: st.freeText }),
+          h("input", { class: "field__input", type: "text", name: "free" + quiz.step, value: isFree ? quiz.answers[quiz.step] : null }),
+        ]));
+      }
+      body.push(fs);
+    } else {
+      body.push(h("label", { class: "field" }, [
+        h("span", { class: "field__label quiz__q", text: q.contactLabel }),
+        h("input", { class: "field__input", type: "text", name: "contact", autocomplete: "tel", placeholder: c().hero.contact.placeholder, "aria-describedby": "quiz-err", value: quiz.contact || null }),
+        h("span", { class: "field-error", id: "quiz-err", "data-contact-error": true, hidden: true }),
+      ]));
+    }
+    fill("quizBody", body);
+    $("[data-quiz-step]").textContent = q.stepOf.replace("{n}", quiz.step + 1).replace("{total}", total);
+    $("[data-quiz-bar]").style.transform = "scaleX(" + ((quiz.step + 1) / total) + ")";
+    $("[data-quiz-back]").disabled = quiz.step === 0;
+    var last = quiz.step === q.steps.length;
+    $("[data-quiz-next]").hidden = last;
+    $("[data-quiz-submit]").hidden = !last;
+  }
+  function saveQuizStep() {
+    var form = $("[data-quiz]");
+    var q = c().quiz;
+    if (quiz.step < q.steps.length) {
+      var checked = $('input[name="q' + quiz.step + '"]:checked', form);
+      var free = $('input[name="free' + quiz.step + '"]', form);
+      quiz.answers[quiz.step] = free && free.value.trim() ? free.value.trim() : checked ? checked.value : "";
+    } else {
+      var ci = $('input[name="contact"]', form);
+      if (ci) quiz.contact = ci.value;
+    }
+  }
+
+  function renderAll() {
+    renderHeader(); renderHero(); renderBoard(); renderSituations(); renderCalc(); renderPrice();
+    renderMistakes(); renderFound(); renderBrokers(); renderRoutes(); renderLibrary(); renderFaq();
+    renderFooter(); renderQuiz();
+    var seoBtn = $("[data-seo-toggle]");
+    seoBtn.textContent = seoBtn.getAttribute("aria-expanded") === "true" ? c().seo.less : c().seo.more;
+  }
+
+  // ---------- поведінка ----------
+  function setError(el, text) {
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+  }
+
+  function bindForms() {
+    $$("[data-lead-form]").forEach(function (form) {
+      var source = form.getAttribute("data-lead-form");
+      var host = form.closest(".upload-card, .final__sheet, .formular") || form;
+      var fileInput = $(".drop__input", host);
+      var fileErr = $("[data-file-error]", host);
+      var nameEl = $("[data-file-name]", host);
+      var file = null;
+
+      function takeFile(f) {
+        if (!f) return;
+        var res = B.validateFile(f);
+        if (!res.ok) {
+          file = null;
+          if (nameEl) nameEl.hidden = true;
+          setError(fileErr, c().hero.drop.wrongType);
+          return;
+        }
+        file = f;
+        setError(fileErr, "");
+        if (nameEl) {
+          nameEl.textContent = c().hero.drop.chosen.replace("{name}", f.name);
+          nameEl.hidden = false;
+        }
+        host.classList.add("has-file");
+      }
+      if (fileInput) {
+        fileInput.addEventListener("change", function () { takeFile(fileInput.files && fileInput.files[0]); });
+        var drop = $("[data-drop]", host);
+        ["dragenter", "dragover"].forEach(function (ev) {
+          drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-over"); });
+        });
+        ["dragleave", "drop"].forEach(function (ev) {
+          drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("is-over"); });
+        });
+        drop.addEventListener("drop", function (e) { takeFile(e.dataTransfer && e.dataTransfer.files[0]); });
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = $('input[name="contact"]', form);
+        var err = $("[data-contact-error]", form);
+        // чекліст можна отримати й на email (поле «Email або Telegram»)
+        var isLead = source === "leadMagnet";
+        var res = B.validateContact(input.value, isLead ? { email: true } : null);
+        if (!res.ok) {
+          setError(err, isLead
+            ? (res.error === "empty" ? c().ui.required : c().leadMagnet.errorInvalid)
+            : (res.error === "empty" ? c().hero.contact.errorEmpty : c().hero.contact.errorInvalid));
+          input.setAttribute("aria-invalid", "true");
+          input.focus();
+          return;
+        }
+        setError(err, "");
+        input.removeAttribute("aria-invalid");
+        var btn = $('button[type="submit"]', form);
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.setAttribute("aria-busy", "true");
+        B.lead.submit({ source: source, contact: input.value.trim(), fileName: file ? file.name : undefined }).then(function () {
+          btn.removeAttribute("aria-busy");
+          var sent = $("[data-sent]", form);
+          form.classList.add("is-sent");
+          sent.hidden = false;
+          sent.focus();
+        });
+      });
+    });
+  }
+
+  function bindQuiz() {
+    var dlg = $("#quiz");
+    var form = $("[data-quiz]");
+    var opener = null;
+    function open(e) {
+      opener = e && e.currentTarget;
+      quiz.step = 0;
+      form.classList.remove("is-sent");
+      $("[data-sent]", form).hidden = true;
+      $("[data-quiz-submit]").disabled = false;
+      renderQuiz();
+      B.markPlaceholders(form);
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+      var first = $("input", form);
+      if (first) first.focus();
+    }
+    function close() {
+      if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+    }
+    dlg.addEventListener("close", function () { if (opener) opener.focus(); });
+    $$("[data-open-quiz]").forEach(function (b) { b.addEventListener("click", open); });
+    $("[data-quiz-close]").addEventListener("click", close);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+    $("[data-quiz-next]").addEventListener("click", function () {
+      saveQuizStep(); quiz.step = Math.min(quiz.step + 1, c().quiz.steps.length); renderQuiz();
+      var first = $(".quiz__body input", form); if (first) first.focus();
+    });
+    $("[data-quiz-back]").addEventListener("click", function () {
+      saveQuizStep(); quiz.step = Math.max(quiz.step - 1, 0); renderQuiz();
+      var first = $(".quiz__body input", form); if (first) first.focus();
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      saveQuizStep();
+      var input = $('input[name="contact"]', form);
+      var err = $("[data-contact-error]", form);
+      var res = B.validateContact(input.value);
+      if (!res.ok) {
+        setError(err, res.error === "empty" ? c().hero.contact.errorEmpty : c().hero.contact.errorInvalid);
+        input.setAttribute("aria-invalid", "true");
+        input.focus();
+        return;
+      }
+      var btn = $("[data-quiz-submit]");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      B.lead.submit({ source: "quiz", contact: input.value.trim(), quiz: quiz.answers.slice() }).then(function () {
+        form.classList.add("is-sent");
+        var sent = $("[data-sent]", form);
+        sent.hidden = false;
+        sent.focus();
+      });
+    });
+  }
+
+  function bindMisc() {
+    // мобільне меню
+    var mbtn = $(".menu-btn");
+    var nav = $("#main-nav");
+    function setMenu(open) {
+      mbtn.setAttribute("aria-expanded", String(open));
+      mbtn.setAttribute("aria-label", open ? c().header.menuClose : c().header.menuOpen);
+      nav.classList.toggle("is-open", open);
+    }
+    mbtn.addEventListener("click", function () { setMenu(mbtn.getAttribute("aria-expanded") !== "true"); });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && mbtn.getAttribute("aria-expanded") === "true") { setMenu(false); mbtn.focus(); }
+    });
+
+    $("#price-range").addEventListener("input", updatePrice);
+    slot("deliveryTo").addEventListener("change", updateDelivery);
+    $("[data-delivery]").addEventListener("submit", function (e) { e.preventDefault(); });
+
+    // маршрути: стрілки між вкладками
+    slot("routeTabs").addEventListener("click", function (e) {
+      var t = e.target.closest(".route__tab");
+      if (t) selectRoute(Number(t.id.replace("route-tab-", "")), false);
+    });
+    slot("routeTabs").addEventListener("keydown", function (e) {
+      var count = c().routes.lines.length;
+      var map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (map[e.key]) { e.preventDefault(); selectRoute((activeRoute + map[e.key] + count) % count, true); }
+      else if (e.key === "Home") { e.preventDefault(); selectRoute(0, true); }
+      else if (e.key === "End") { e.preventDefault(); selectRoute(count - 1, true); }
+    });
+
+    // штампи: hover/focus знімає (CSS), клік/тап/Enter перемикає
+    slot("mistakes").addEventListener("click", function (e) {
+      var st = e.target.closest(".stamp");
+      if (!st) return;
+      var open = st.getAttribute("aria-expanded") !== "true";
+      st.setAttribute("aria-expanded", String(open));
+      st.closest(".mistake").classList.toggle("is-lifted", open);
+    });
+
+    // бібліотека
+    var search = $("#lib-search");
+    search.addEventListener("input", filterLibrary);
+    slot("tags").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tag]");
+      if (!b) return;
+      search.value = b.getAttribute("data-tag");
+      filterLibrary();
+      search.focus();
+    });
+
+    // SEO
+    var seoBtn = $("[data-seo-toggle]"), seoText = $("#seo-text");
+    // кнопка лише тоді, коли текст справді довший за ~8 рядків
+    function seoClamp() {
+      if (seoBtn.getAttribute("aria-expanded") === "true") return;
+      seoText.classList.remove("is-clamped");
+      var lh = parseFloat(window.getComputedStyle(seoText).lineHeight) || 24;
+      var long = seoText.scrollHeight > lh * 8 + 2;
+      seoText.classList.toggle("is-clamped", long);
+      seoBtn.hidden = !long;
+    }
+    seoBtn.addEventListener("click", function () {
+      var open = seoBtn.getAttribute("aria-expanded") !== "true";
+      seoBtn.setAttribute("aria-expanded", String(open));
+      seoText.classList.toggle("is-clamped", !open);
+      seoBtn.textContent = open ? c().seo.less : c().seo.more;
+    });
+    document.addEventListener("broker:ready", seoClamp);
+    B.onLang(function () { window.requestAnimationFrame(seoClamp); });
+    window.addEventListener("resize", seoClamp);
+
+    // липка панель: після першого екрана на вузьких екранах
+    var bar = $("[data-sticky]");
+    var hero = $("#hero");
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        bar.classList.toggle("is-shown", !entries[0].isIntersecting);
+      }, { threshold: 0 }).observe(hero);
+    } else {
+      bar.classList.add("is-shown");
+    }
+  }
+
+  // ---------- рух ----------
+  function motion() {
+    // ?static — статичний знімок сторінки (скріншоти перевірки), рух не запускаємо
+    if (B.reducedMotion() || /[?&]static\b/.test(window.location.search)) return;
+    var root = document.documentElement;
+    root.classList.add("motion");
+
+    // скан інвойсу: рядки по черзі «спалахують» позначками брокера
+    var rows = function () { return $$(".inv-row"); };
+    var i = 0;
+    function tick() {
+      var r = rows();
+      if (!r.length) return;
+      r.forEach(function (row, j) { row.classList.toggle("is-lit", j === i % r.length); });
+      i++;
+    }
+    tick();
+    var timer = window.setInterval(tick, 2400);
+    $(".hero__stack").addEventListener("focusin", function () { window.clearInterval(timer); });
+
+    // м'яка поява модулів
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    $$(".block .card, .block .chip, .counter").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight) { el.classList.add("is-in"); return; }
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+    // розрахунок: стрілки «прописуються» від підпису до суми, коли аркуш з'являється
+    var calcRows = slot("calcRows");
+    if (calcRows) {
+      calcRows.classList.add("is-pending");
+      new IntersectionObserver(function (entries, obs) {
+        if (entries[0].isIntersecting) { calcRows.classList.remove("is-pending"); calcRows.classList.add("is-drawn"); obs.disconnect(); }
+      }, { threshold: 0.35 }).observe(calcRows);
+    }
+    // табло: статуси перегортаються, коли табло з'являється
+    var board = $(".board");
+    if (board) {
+      new IntersectionObserver(function (entries, obs) {
+        if (entries[0].isIntersecting) { board.classList.add("is-flipping"); obs.disconnect(); }
+      }, { threshold: 0.3 }).observe(board);
+    }
+  }
+
+  // ---------- старт ----------
+  renderAll();
+  bindForms();
+  bindQuiz();
+  bindMisc();
+
+  B.onLang(function () {
+    renderAll();
+    if (document.documentElement.classList.contains("motion")) $$(".block .card, .block .chip, .counter").forEach(function (el) { el.classList.add("is-in"); });
+  });
+  B.onFlags(function () {
+    renderHeader(); renderBoard(); renderRoutes(); renderFooter();
+  });
+  document.addEventListener("broker:ready", function () {
+    if (!document.documentElement.classList.contains("motion")) motion();
+  });
+  // якщо core вже ініціалізувався до main.js — доробити самостійно
+  if (document.readyState === "complete") {
+    B.applyI18n(document);
+    B.markPlaceholders(document.body);
+    motion();
+  }
+})(window, document);

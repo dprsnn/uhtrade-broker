@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Митний брокер у Києві: розрахунок мита за 30 хвилин</title>
+  <meta name="description" content="Митне оформлення імпорту й експорту в Києві та Борисполі. Надішліть інвойс: за 30 хвилин порахуємо мито, ПДВ і нашу ціну. Декларація від 3 000 грн.">
+  <meta name="theme-color" content="#1F0A2E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Caveat — лише для рукописних підписів у блоці «Так виглядає розрахунок» (виняток, погоджений із замовником) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json" id="faq-jsonld">{}</script>
+  <script defer src="js/content.js"></script>
+  <script defer src="js/core.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- 01 · Hero: темна панель-модуль; праворуч дві картки (рентген і завантаження) левітують, перетинаючи її нижню межу -->
+  <section id="hero" class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#hero">
+        <img class="brand__logo" src="img/logo-dark-bg.png" width="320" height="116" alt="УХТ — УманьХімТрейд, митний брокер" data-i18n-attr="alt:header.logoSlot">
+        <span class="brand__tag" data-i18n="header.tagline"></span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-i18n-attr="aria-label:header.menuOpen">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <nav id="main-nav" class="nav" data-i18n-attr="aria-label:header.menuOpen">
+        <ul class="nav__list" data-render="menu"></ul>
+        <div class="nav__side">
+          <a class="nav__phone mono" data-i18n="header.phone" data-i18n-attr="href:header.phoneHref"></a>
+          <div class="lang" role="group" aria-label="UA / RU">
+            <button type="button" data-set-lang="ua">UA</button>
+            <button type="button" data-set-lang="ru">RU</button>
+          </div>
+          <a class="pill pill--light" data-i18n-attr="href:header.ctaHref"><span data-i18n="header.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
+        </div>
+      </nav>
+    </header>
+
+    <div class="hero__copy">
+      <h1 class="hero__title" data-i18n="hero.title">Скільки насправді коштуватиме ваш товар після митниці?</h1>
+      <p class="hero__lead" data-i18n="hero.lead"></p>
+    </div>
+
+    <div class="hero__stack">
+      <!-- картка 1 · рентген інвойсу -->
+      <div class="xray-card" id="xray">
+        <div class="invoice__head">
+          <span class="invoice__badge mono" data-i18n="hero.invoice.title"></span>
+        </div>
+        <div class="invoice__body">
+          <ol class="invoice__rows" data-render="invoiceRows"></ol>
+          <div class="scan" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- картка 2 · завантаження інвойсу й контакт -->
+      <div class="upload-card">
+        <label class="drop" for="hero-file" data-drop>
+          <input id="hero-file" class="drop__input" type="file" accept=".pdf,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.heic,.webp">
+          <span class="drop__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 28 28"><path d="M14 4v14M8 10l6-6 6 6M5 20v4h18v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="drop__label" data-i18n="hero.drop.label"></span>
+          <span class="drop__hint" data-i18n="hero.drop.hint"></span>
+          <span class="drop__file" data-file-name hidden></span>
+        </label>
+      <form class="invoice__form" data-lead-form="hero" novalidate>
+        <p class="field-error" data-file-error role="alert" hidden></p>
+        <label class="field">
+          <span class="field__label" data-i18n="hero.contact.label"></span>
+          <input class="field__input" name="contact" type="text" autocomplete="tel" data-i18n-attr="placeholder:hero.contact.placeholder" aria-describedby="hero-contact-err">
+          <span class="field-error" id="hero-contact-err" data-contact-error hidden></span>
+        </label>
+        <button class="btn btn--plum" type="submit"><span data-i18n="hero.submit"></span><span class="pill__arrow" aria-hidden="true"></span></button>
+        <button class="link-quiz" type="button" data-open-quiz data-i18n="hero.quizLink"></button>
+        <div class="sent" data-sent hidden tabindex="-1">
+          <p class="sent__title" data-i18n="hero.sent.title"></p>
+          <p data-i18n="hero.sent.text"></p>
+          <p class="sent__demo" data-i18n="hero.sent.demoNote"></p>
+        </div>
+      </form>
+      </div>
+    </div>
+
+    <ul class="facts" data-render="facts"></ul>
+  </section>
+
+  <!-- 02 · Табло -->
+  <section id="board" class="block" data-flag="boardEnabled">
+    <div class="block__head">
+      <h2 data-board-title></h2>
+      <p class="block__sub" data-board-sub></p>
+    </div>
+    <div class="bento bento--board">
+      <div class="card card--dark board">
+        <table class="board__table">
+          <thead><tr data-render="boardHead"></tr></thead>
+          <tbody data-render="boardRows"></tbody>
+        </table>
+      </div>
+      <div class="board__counters" data-render="boardCounters"></div>
+    </div>
+  </section>
+
+  <!-- 03 · Ситуації -->
+  <section id="situations" class="block">
+    <div class="block__head">
+      <h2 data-i18n="situations.title"></h2>
+    </div>
+    <div class="bento bento--situations" data-render="situations"></div>
+    <div class="also">
+      <span class="also__label" data-i18n="situations.alsoLabel"></span>
+      <ul class="chips" data-render="also"></ul>
+    </div>
+  </section>
+
+  <!-- 04 · Розрахунок -->
+  <section id="calc" class="block">
+    <div class="block__head">
+      <h2 data-i18n="calc.title"></h2>
+    </div>
+    <div class="calc">
+      <div class="calc__sheet card">
+        <p class="calc__head mono" data-i18n="calc.sheetHead"></p>
+        <div class="calc__rows" role="table" data-render="calcRows"></div>
+        <p class="calc__foot mono" data-i18n="calc.footer"></p>
+      </div>
+      <a class="pill pill--plum calc__cta" href="#hero"><span data-i18n="calc.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <!-- 05 · Ціна -->
+  <section id="price" class="block">
+    <div class="block__head">
+      <h2 data-i18n="price.title"></h2>
+      <p class="block__sub" data-i18n="price.subtitle"></p>
+    </div>
+    <div class="bento bento--price">
+      <div class="card card--dark price-meter">
+        <label class="price-meter__label" for="price-range" data-i18n="price.sliderLabel"></label>
+        <div class="price-meter__count"><output class="mono" id="price-count" for="price-range">5</output> <span data-i18n="price.unit"></span> <span class="price-meter__range" data-price-range></span></div>
+        <output class="price-meter__value mono" for="price-range" data-price-value aria-live="polite"></output>
+        <input class="range" id="price-range" type="range" min="1" max="100" step="1" value="5">
+        <div class="range__scale mono" aria-hidden="true"><span>1</span><span>5</span><span>20</span><span>50</span><span>100</span></div>
+        <p class="price-meter__caption" data-i18n="price.caption"></p>
+      </div>
+      <div class="card price-col">
+        <h3 data-i18n="price.included.title"></h3>
+        <ul class="ticks" data-render="included"></ul>
+      </div>
+      <div class="card card--muted price-col">
+        <h3 data-i18n="price.external.title"></h3>
+        <ul class="ticks ticks--muted" data-render="external"></ul>
+      </div>
+      <div class="card card--soft price-extras">
+        <h3 data-i18n="price.extrasLabel"></h3>
+        <ul class="extras" data-render="extras"></ul>
+        <a class="pill pill--plum" href="#hero"><span data-i18n="price.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Ціна помилки -->
+  <section id="mistakes" class="block">
+    <div class="block__head">
+      <h2 data-i18n="mistakes.title"></h2>
+    </div>
+    <div class="bento bento--mistakes" data-render="mistakes"></div>
+    <p class="card card--dark counter-strip mono" data-i18n="mistakes.counter"></p>
+  </section>
+
+  <!-- 06.1 · Знайшли до відвантаження (прихований, поки немає трьох реальних випадків) -->
+  <section id="found-before" class="block" data-flag="foundBeforeEnabled">
+    <div class="block__head">
+      <h2 data-i18n="foundBefore.title"></h2>
+      <p class="block__sub" data-i18n="foundBefore.subtitle"></p>
+    </div>
+    <div class="card found">
+      <table class="found__table">
+        <thead><tr data-render="foundHead"></tr></thead>
+        <tbody data-render="foundRows"></tbody>
+      </table>
+      <a class="pill pill--plum" href="#hero"><span data-i18n="foundBefore.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <!-- 07 · Брокери -->
+  <section id="brokers" class="block">
+    <div class="block__head">
+      <h2 data-i18n="brokers.title"></h2>
+      <p class="block__sub" data-i18n="brokers.subtitle"></p>
+    </div>
+    <div class="bento bento--brokers">
+      <div class="brokers" data-render="brokers"></div>
+      <div class="card card--dark trust">
+        <p class="trust__text" data-i18n="brokers.trust.text"></p>
+        <p class="trust__num mono" data-i18n="brokers.trust.number"></p>
+        <p class="trust__date mono" data-i18n="brokers.trust.date"></p>
+        <a class="trust__link" data-i18n="brokers.trust.link" data-i18n-attr="href:brokers.trust.linkHref"></a>
+      </div>
+    </div>
+    <div class="reviews">
+      <h3 class="reviews__title" data-i18n="reviews.title"></h3>
+      <div class="reviews__grid" data-render="reviews"></div>
+      <a class="reviews__maps" data-i18n-attr="href:reviews.mapsHref"><span data-i18n="reviews.mapsLink"></span><span class="pill__arrow pill__arrow--bare" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <!-- 08 · Маршрути й доставка -->
+  <section id="routes" class="block">
+    <div class="block__head">
+      <h2 data-i18n="routes.title"></h2>
+      <p class="block__sub" data-i18n="routes.subtitle"></p>
+    </div>
+    <div class="bento bento--routes">
+      <div class="card route">
+        <div class="route__tabs" role="tablist" data-render="routeTabs"></div>
+        <div class="route__panel" role="tabpanel" id="route-panel" tabindex="-1" data-render="routeDetail"></div>
+      </div>
+      <div class="card card--dark delivery">
+        <h3 data-i18n="delivery.title"></h3>
+        <p class="delivery__kicker" data-i18n="delivery.kicker"></p>
+        <ul class="delivery__items" data-render="deliveryItems"></ul>
+        <form class="delivery__calc" data-delivery>
+          <div class="delivery__field">
+            <span class="delivery__label" data-i18n="delivery.from.label"></span>
+            <span class="delivery__from mono" data-i18n="delivery.from.default"></span>
+          </div>
+          <label class="delivery__field">
+            <span class="delivery__label" data-i18n="delivery.to.label"></span>
+            <select class="delivery__select" data-render="deliveryTo"></select>
+          </label>
+          <div class="delivery__result">
+            <output class="delivery__price mono" data-delivery-price aria-live="polite"></output>
+            <p class="delivery__note" data-i18n="delivery.resultNote"></p>
+          </div>
+          <a class="pill pill--gold" data-i18n-attr="href:header.ctaHref"><span data-i18n="delivery.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 · Бібліотека рішень -->
+  <section id="library" class="block">
+    <div class="block__head">
+      <h2 data-i18n="library.title"></h2>
+    </div>
+    <div class="search">
+      <label class="visually-hidden" for="lib-search" data-i18n="library.searchLabel"></label>
+      <svg class="search__icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14.5 14.5l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="lib-search" class="search__input" type="search" data-i18n-attr="placeholder:library.searchPlaceholder">
+    </div>
+    <ul class="chips chips--tags" data-render="tags"></ul>
+    <div class="bento bento--library">
+      <div class="articles" data-render="articles" aria-live="polite"></div>
+      <div class="card card--soft lib-empty" data-lib-empty hidden>
+        <p data-i18n="library.empty"></p>
+        <a class="pill pill--plum" data-i18n-attr="href:header.ctaHref"><span data-i18n="library.emptyCta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
+      </div>
+      <form class="card card--dark formular" data-lead-form="leadMagnet" novalidate>
+        <h3 data-i18n="leadMagnet.title"></h3>
+        <p class="formular__text" data-i18n="leadMagnet.text"></p>
+        <label class="field field--dark">
+          <span class="field__label" data-i18n="leadMagnet.fieldLabel"></span>
+          <input class="field__input" name="contact" type="text" aria-describedby="lm-err">
+          <span class="field-error" id="lm-err" data-contact-error hidden></span>
+        </label>
+        <button class="btn btn--gold" type="submit"><span data-i18n="leadMagnet.submit"></span></button>
+        <span class="formular__stamp mono" data-sent hidden tabindex="-1" data-i18n="leadMagnet.stampLabel"></span>
+      </form>
+      <a class="lib-all" data-i18n-attr="href:library.allHref"><span data-i18n="library.allLink"></span></a>
+    </div>
+  </section>
+
+  <!-- 10 · FAQ -->
+  <section id="faq" class="block">
+    <div class="block__head">
+      <h2 data-i18n="faq.title"></h2>
+    </div>
+    <div class="faq" data-render="faq"></div>
+  </section>
+
+  <!-- 11 · Фінальний заклик: порожній аркуш інвойсу -->
+  <section id="contacts" class="block block--final">
+    <div class="final card card--dark">
+      <div class="final__copy">
+        <h2 data-i18n="finalCta.title"></h2>
+        <p data-i18n="finalCta.text"></p>
+        <p class="final__hours" data-i18n="finalCta.hours"></p>
+      </div>
+      <form class="final__sheet" data-lead-form="final" novalidate>
+        <label class="drop drop--empty" for="final-file" data-drop>
+          <input id="final-file" class="drop__input" type="file" accept=".pdf,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.heic,.webp">
+          <span class="drop__icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 4v14M8 10l6-6 6 6M5 20v4h18v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="drop__label" data-i18n="finalCta.fileLabel"></span>
+          <span class="drop__hint" data-i18n="ui.fileTypes"></span>
+          <span class="drop__file" data-file-name hidden></span>
+        </label>
+        <p class="field-error" data-file-error role="alert" hidden></p>
+        <label class="field">
+          <span class="field__label" data-i18n="finalCta.contactLabel"></span>
+          <input class="field__input" name="contact" type="text" autocomplete="tel" data-i18n-attr="placeholder:hero.contact.placeholder" aria-describedby="final-err">
+          <span class="field-error" id="final-err" data-contact-error hidden></span>
+        </label>
+        <button class="btn btn--plum" type="submit"><span data-i18n="finalCta.submit"></span><span class="pill__arrow" aria-hidden="true"></span></button>
+        <div class="sent" data-sent hidden tabindex="-1">
+          <p class="sent__title" data-i18n="hero.sent.title"></p>
+          <p data-i18n="hero.sent.text"></p>
+          <p class="sent__demo" data-i18n="hero.sent.demoNote"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 12 · SEO-текст -->
+  <section id="seo" class="block block--seo">
+    <div class="card card--soft seo">
+      <h2 class="seo__title" data-i18n="seo.title"></h2>
+      <div class="seo__body">
+        <div class="seo__text" id="seo-text"><p data-i18n="seo.text"></p></div>
+        <button class="seo__toggle" type="button" aria-expanded="false" aria-controls="seo-text" data-seo-toggle data-i18n="seo.more" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__grid" data-render="footer"></div>
+    <div class="footer__bottom" data-render="footerBottom"></div>
+  </footer>
+</div>
+
+<nav class="sticky-bar" data-sticky data-i18n-attr="aria-label:sticky.calcLabel">
+  <a class="sticky-bar__btn" data-i18n-attr="href:sticky.callHref">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2h3l1.5 4-2 1.3a9 9 0 0 0 4.2 4.2L12 9.5l4 1.5v3a2 2 0 0 1-2 2A12 12 0 0 1 2 4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span data-i18n="sticky.call"></span></a>
+  <a class="sticky-bar__btn" data-i18n-attr="href:sticky.telegramHref">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 8.5L16 3l-2.5 12-4-3-2 2v-3.5L14 5 6 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span data-i18n="sticky.telegram"></span></a>
+  <a class="sticky-bar__btn sticky-bar__btn--main" href="#hero">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2h7l3 3v11H4z M11 2v3h3 M7 9h4 M7 12h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span data-i18n="sticky.calcLabel"></span></a>
+</nav>
+
+<dialog class="quiz" id="quiz" aria-labelledby="quiz-title">
+  <form class="quiz__form" data-quiz novalidate>
+    <div class="quiz__top">
+      <p class="quiz__step mono" data-quiz-step></p>
+      <button class="quiz__close" type="button" data-quiz-close data-i18n-attr="aria-label:quiz.close">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <h2 class="quiz__title" id="quiz-title" data-i18n="quiz.title"></h2>
+    <div class="quiz__progress" aria-hidden="true"><span data-quiz-bar></span></div>
+    <div class="quiz__body" data-render="quizBody"></div>
+    <div class="quiz__nav">
+      <button class="btn btn--ghost" type="button" data-quiz-back data-i18n="quiz.back"></button>
+      <button class="btn btn--plum" type="button" data-quiz-next data-i18n="quiz.next"></button>
+      <button class="btn btn--plum" type="submit" data-quiz-submit hidden data-i18n="quiz.submit"></button>
+    </div>
+    <div class="sent" data-sent hidden tabindex="-1">
+      <p class="sent__title" data-i18n="hero.sent.title"></p>
+      <p data-i18n="hero.sent.text"></p>
+      <p class="sent__demo" data-i18n="hero.sent.demoNote"></p>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
