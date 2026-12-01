@@ -587,18 +587,19 @@ body {
   box-shadow: 0 1px 2px color-mix(in srgb, var(--plum-deep) 12%, transparent), 0 16px 28px -16px color-mix(in srgb, var(--plum-deep) 35%, transparent);
   transform: rotate(var(--card-tilt, 0deg));
 }
-/* кнопка: голівка з відблиском і тінню від неї на папері */
-.mistake::before {
-  content: ""; position: absolute; z-index: 2; top: -11px; left: calc(50% - 11px);
-  width: 22px; height: 22px; border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--alert) 35%, var(--paper)) 0 3px, var(--alert) 7px, color-mix(in srgb, var(--alert) 70%, var(--plum-deep)) 100%);
-  box-shadow: 0 3px 3px -1px color-mix(in srgb, var(--plum-deep) 45%, transparent);
+/* кнопка-цвяшок встромлена у верх картки; тінь падає на папір */
+.mistake__pin {
+  position: absolute; z-index: 2; top: -50px; left: calc(50% - 22px);
+  width: 44px; height: 70px; overflow: visible;
+  color: var(--pin, var(--alert));
+  transform: rotate(var(--pin-tilt, 12deg)); transform-origin: 50% 98%;
+  filter: drop-shadow(6px 5px 3px color-mix(in srgb, var(--plum-deep) 32%, transparent));
 }
-.mistake::after {
-  content: ""; position: absolute; z-index: 1; top: 4px; left: calc(50% - 2px);
-  width: 14px; height: 6px; border-radius: 50%;
-  background: color-mix(in srgb, var(--plum-deep) 22%, transparent); filter: blur(2px);
-}
+.mistake__pin .pin-body { fill: currentColor; }
+.mistake__pin .pin-dark { fill: color-mix(in srgb, var(--plum-deep) 30%, transparent); }
+.mistake__pin .pin-top { fill: color-mix(in srgb, var(--paper) 30%, transparent); }
+.mistake__pin .pin-shine { fill: none; stroke: color-mix(in srgb, var(--paper) 65%, transparent); stroke-width: 1.6; stroke-linecap: round; }
+.mistake__pin .pin-needle { stroke: color-mix(in srgb, var(--text-muted) 80%, var(--paper)); stroke-width: 1.4; stroke-linecap: round; }
 @media (prefers-reduced-motion: no-preference) {
   .bento--mistakes > .mistake { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
   .bento--mistakes > .mistake:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 1px 2px color-mix(in srgb, var(--plum-deep) 12%, transparent), 0 24px 36px -18px color-mix(in srgb, var(--plum-deep) 40%, transparent); }
