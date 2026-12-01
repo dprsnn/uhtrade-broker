@@ -180,9 +180,10 @@ body {
 .hero__lead { margin-top: 24px; font-size: 1.125rem; line-height: 1.55; color: var(--ink-soft); max-width: 46ch; }
 
 /* дві окремі картки: рентген і завантаження; друга заходить на першу й обидві перетинають межу темної панелі */
+/* форма внизу, на рівні фактів: заходить на край панелі й лишає саму панель вільною (під анімований фон) */
 .hero__stack {
-  grid-column: 3; grid-row: 2;
-  align-self: center;
+  grid-column: 3; grid-row: 2 / 4;
+  align-self: end;
   position: relative; z-index: 3;
   display: grid;
   --float: 8px;
@@ -263,9 +264,9 @@ body {
 
 /* рядок фактів під панеллю */
 .facts {
-  grid-column: 2 / 4; grid-row: 3;
+  grid-column: 2; grid-row: 3;
   list-style: none; margin: 0; padding: var(--gap) 0 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap);
   align-content: start;
 }
 .fact {
@@ -305,7 +306,7 @@ body {
   .topbar { grid-column: 2; margin-inline: 0; }
   .hero__copy { grid-column: 2; padding: 40px 0 120px; }
   .hero__stack { grid-column: 2; grid-row: 3; margin: -96px 0 0; --float: 5px; }
-  .facts { grid-column: 2; grid-row: 4; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts { grid-column: 2; grid-row: 4; min-height: 0; }
 }
 @media (max-width: 560px) {
   .facts { grid-template-columns: 1fr; }
@@ -407,12 +408,9 @@ body {
 .sit { position: relative; display: flex; flex-direction: column; gap: 14px; }
 /* предмет у правому верхньому куті; заголовок і вступ звільняють під нього місце */
 .sit__img { position: absolute; top: clamp(14px, 1.6vw, 22px); right: clamp(14px, 1.6vw, 22px); width: clamp(84px, 9vw, 128px); height: auto; pointer-events: none; filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--plum-deep) 22%, transparent)); }
-.sit__title, .sit__lead { padding-right: clamp(92px, 10vw, 140px); }
 .sit--urgent .sit__top { justify-content: flex-start; margin-bottom: 0; }
 .sit--img-bottom .sit__img { top: auto; bottom: clamp(14px, 1.8vw, 24px); right: clamp(18px, 2.4vw, 36px); width: clamp(140px, 15vw, 210px); }
-.sit--img-bottom .sit__title, .sit--img-bottom .sit__lead { padding-right: 0; }
 @media (max-width: 640px) {
-  .sit__lead { padding-right: 0; }
   /* на телефоні кнопка займає низ картки — усі предмети вгорі праворуч */
   .sit--img-bottom .sit__img { top: clamp(14px, 1.6vw, 22px); bottom: auto; right: clamp(14px, 1.6vw, 22px); width: clamp(84px, 9vw, 128px); }
   .sit--img-bottom .sit__title { padding-right: clamp(92px, 10vw, 140px); }

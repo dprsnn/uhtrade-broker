@@ -75,15 +75,15 @@
   }
 
   // предмет у кутку кожної картки ситуації (декоративний, без підпису)
-  var SIT_IMG = ["sit-supplier", "sit-stuck", "sit-first", "sit-regular"];
-  var SIT_IMG_BOTTOM = [true, false, false, true]; // коробка й палета — великі в правому нижньому куті, де вільно
+  // предмети лише в першій і четвертій картці — великі, у правому нижньому куті, де вільно
+  var SIT_IMG = ["sit-supplier", null, null, "sit-regular"];
   var MISTAKE_IMG = ["mistake-code", "mistake-permit", "mistake-price", "mistake-docs"];
   function renderSituations() {
     var s = c().situations;
     fill("situations", s.items.map(function (it, i) {
       var urgent = !!it.urgent;
-      return h("article", { class: "card sit" + (urgent ? " sit--urgent" : "") + (i === 0 ? " sit--wide" : "") + (SIT_IMG_BOTTOM[i] ? " sit--img-bottom" : ""), id: "sit-" + it.id }, [
-        h("img", { class: "sit__img", src: "img/" + SIT_IMG[i] + ".webp", alt: "", width: "180", height: "180", loading: "lazy", decoding: "async" }),
+      return h("article", { class: "card sit" + (urgent ? " sit--urgent" : "") + (i === 0 ? " sit--wide" : "") + (SIT_IMG[i] ? " sit--img-bottom" : ""), id: "sit-" + it.id }, [
+        SIT_IMG[i] ? h("img", { class: "sit__img", src: "img/" + SIT_IMG[i] + ".webp", alt: "", width: "180", height: "180", loading: "lazy", decoding: "async" }) : null,
         urgent ? h("div", { class: "sit__top" }, [h("span", { class: "sit__pulse", "aria-hidden": "true" })]) : null,
         h("h3", { class: "sit__title", text: it.title }),
         h("p", { class: "sit__lead", text: it.lead }),
