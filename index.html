@@ -238,21 +238,7 @@
         <p class="delivery__kicker" data-i18n="delivery.kicker"></p>
         <ul class="delivery__items" data-render="deliveryItems"></ul>
         <img class="delivery__photo" src="img/delivery-van.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async">
-        <form class="delivery__calc" data-delivery>
-          <div class="delivery__field">
-            <span class="delivery__label" data-i18n="delivery.from.label"></span>
-            <span class="delivery__from mono" data-i18n="delivery.from.default"></span>
-          </div>
-          <label class="delivery__field">
-            <span class="delivery__label" data-i18n="delivery.to.label"></span>
-            <select class="delivery__select" data-render="deliveryTo"></select>
-          </label>
-          <div class="delivery__result">
-            <output class="delivery__price mono" data-delivery-price aria-live="polite"></output>
-            <p class="delivery__note" data-i18n="delivery.resultNote"></p>
-          </div>
-          <a class="pill pill--gold" data-i18n-attr="href:header.ctaHref"><span data-i18n="delivery.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
-        </form>
+        <a class="pill pill--gold delivery__cta" data-i18n-attr="href:header.ctaHref"><span data-i18n="delivery.cta"></span><span class="pill__arrow" aria-hidden="true"></span></a>
       </div>
     </div>
   </section>

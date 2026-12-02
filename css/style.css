@@ -50,7 +50,7 @@ body {
    (--paper-2/--gold-soft і --plum/--plum-deep). */
 :root { --ph-on-light: color-mix(in srgb, var(--alert) 80%, var(--text)); --ph-on-dark: color-mix(in srgb, var(--alert) 65%, var(--paper)); --ph-ink: var(--ph-on-light); }
 .card--dark, .hero__copy, .topbar, .footer, .fact:first-child, .calc__head,
-.delivery__from, .delivery__calc, .sticky-bar, .btn--plum, .pill--plum { --ph-ink: var(--ph-on-dark); }
+.sticky-bar, .btn--plum, .pill--plum { --ph-ink: var(--ph-on-dark); }
 .ph { color: var(--ph-ink); }
 
 /* ---------- аркуш ---------- */
@@ -773,59 +773,34 @@ body {
 /* доставка: фото буса на весь фон з акцентом праворуч, текст і компактний калькулятор (ТЗ: «Звідки», «Куди», одна цифра) зліва */
 .delivery {
   position: relative; overflow: hidden; isolation: isolate;
-  display: grid; grid-template-columns: minmax(0, 560px); align-content: center; gap: 18px;
+  display: grid; grid-template-columns: minmax(0, 470px); align-content: center; gap: 18px;
   min-height: 600px; padding: clamp(28px, 4vw, 60px);
 }
 .delivery__photo {
   position: absolute; z-index: -1; top: 0; right: 0; bottom: 0;
-  width: 72%; height: 100%; object-fit: cover; object-position: 35% center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);
-  mask-image: linear-gradient(90deg, transparent 0%, black 42%);
+  width: 66%; height: 100%; object-fit: cover; object-position: 40% center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 38%);
+  mask-image: linear-gradient(90deg, transparent 0%, black 38%);
 }
 .delivery h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem) !important; letter-spacing: -0.02em !important; max-width: 18ch; }
 .delivery__kicker { color: var(--gold-light); font-weight: 600; order: -1; }
 .delivery__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--ink-soft); }
 .delivery__items li { padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent); }
-/* компактний калькулятор: звідки — рядком, «куди» і ціна поруч, примітка й кнопка нижче */
-.delivery__calc {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; align-items: end;
-  margin-top: 6px; padding: 18px; border-radius: 18px;
-  background: color-mix(in srgb, var(--plum-deep) 72%, transparent);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
-.delivery__field { display: grid; gap: 6px; }
-.delivery__field:first-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.delivery__label { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
-.delivery__from { color: var(--text-inverse); font-size: 0.95rem; }
-.delivery__select {
-  width: 100%; min-width: 0;
-  min-height: 48px; padding: 10px 44px 10px 16px; border-radius: 14px; border: 0;
-  background: var(--paper); color: var(--text); font-size: 1rem; appearance: none; -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px;
-}
-.delivery__result { display: contents; }
-.delivery__price { display: block; padding-bottom: 4px; font-size: clamp(1.6rem, 2.4vw, 2.1rem); font-weight: 600; letter-spacing: -0.03em; color: var(--gold-light); white-space: nowrap; }
-.delivery__note { grid-column: 1 / -1; color: var(--ink-soft); font-size: 0.88rem; }
-.delivery__calc .pill { grid-column: 1 / -1; justify-self: start; }
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  /* вузький ПК: колонка тексту вужча, фото проступає правіше — світлий текст не лягає на білий кузов (V03) */
-  .delivery { grid-template-columns: minmax(0, 420px); }
-  .delivery__calc { grid-template-columns: minmax(0, 1fr); }
-  .delivery__photo { width: 62%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 50%); mask-image: linear-gradient(90deg, transparent 0%, black 50%); }
+.delivery__cta { justify-self: start; margin-top: 8px; }
+@media (min-width: 1024px) and (max-width: 1439.98px) {
+  /* ноутбуки: вужча колонка тексту, фото правіше — рядки не заходять на бус */
+  .delivery { grid-template-columns: minmax(0, 400px); }
+  .delivery__photo { width: 58%; object-position: 30% center; }
 }
 @media (max-width: 1023.98px) {
   /* телефон і планшет: фото зверху окремою смугою, текст під ним */
   .delivery { min-height: 0; grid-template-columns: 1fr; }
   .delivery__photo {
-    position: relative; z-index: auto; order: -2; width: calc(100% + 2 * clamp(28px, 4vw, 60px)); height: auto; aspect-ratio: 16 / 10;
+    position: relative; z-index: auto; order: -2; width: calc(100% + 2 * clamp(28px, 4vw, 60px)); max-width: none; height: auto; aspect-ratio: 16 / 10; object-position: 40% center;
     margin: calc(-1 * clamp(28px, 4vw, 60px)) calc(-1 * clamp(28px, 4vw, 60px)) 6px;
     -webkit-mask-image: linear-gradient(180deg, black 70%, transparent);
     mask-image: linear-gradient(180deg, black 70%, transparent);
   }
-}
-@media (max-width: 420px) {
-  .delivery__calc { grid-template-columns: 1fr; }
 }
 
 /* ---------- 09 · Бібліотека ---------- */
@@ -1118,7 +1093,6 @@ html[data-ph="off"] .footer__hint { display: none; }
   .nav__list { background: var(--plum-deep); border-color: var(--plum-2); }
   .lang { background: var(--plum-deep); }
   .field--dark .field__input { border-color: var(--gold); }
-  .delivery__calc { background: var(--plum-deep); }
   .mistake__stamp { background: var(--paper); }
   .ph-toggle { border-color: var(--plum-2); }
 }

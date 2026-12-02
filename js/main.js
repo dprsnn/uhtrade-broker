@@ -276,11 +276,6 @@
 
     var d = c().delivery;
     fill("deliveryItems", d.items.map(function (t) { return h("li", { text: t }); }));
-    var sel = slot("deliveryTo");
-    var keep = sel.selectedIndex > 0 ? sel.selectedIndex : 0;
-    fill("deliveryTo", d.to.options.map(function (o, i) { return h("option", { value: String(i), text: o.label }); }));
-    sel.selectedIndex = keep;
-    updateDelivery();
   }
   function renderRouteDetail() {
     var r = c().routes;
@@ -315,13 +310,6 @@
     });
     renderRouteDetail();
     B.markPlaceholders(slot("routeDetail"));
-  }
-  function updateDelivery() {
-    var sel = slot("deliveryTo");
-    var opt = c().delivery.to.options[sel.selectedIndex] || c().delivery.to.options[0];
-    var out = $("[data-delivery-price]");
-    out.textContent = opt.price;
-    B.markPlaceholders(out);
   }
 
   function renderLibrary() {
@@ -607,8 +595,6 @@
     });
 
     $("#price-range").addEventListener("input", updatePrice);
-    slot("deliveryTo").addEventListener("change", updateDelivery);
-    $("[data-delivery]").addEventListener("submit", function (e) { e.preventDefault(); });
 
     // маршрути: стрілки між вкладками
     slot("routeTabs").addEventListener("click", function (e) {
