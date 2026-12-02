@@ -337,14 +337,15 @@ body {
   .hero__lead { max-width: 60ch; }
   .facts { grid-column: 2; grid-row: 4; min-height: 0; }
 }
-/* телефон: окреме вертикальне фото на всю висоту вікна; шапка, заголовок і лід — на фото, картка форми — під ним */
+/* телефон (G12): окреме вертикальне фото ~75 % вікна; шапка, заголовок і лід — на фото, картка форми — під ним */
 @media (max-width: 767.98px) {
   .hero { grid-template-rows: auto 1fr auto auto; }
   .hero__bg {
     /* -6px — поле .sheet на телефоні: фон починається від верху вікна */
     margin-top: -6px;
     /* не нижче вікна, але й не нижче за шапку з текстом: в альбомній орієнтації (360 px) лід інакше виходить за фото */
-    min-height: 100vh; min-height: 100svh;
+    min-height: 75vh; min-height: 75svh;
+    /* G13: фото й відео по нижньому краю — кран і контейнери в кадрі, обрізається небо */
     --scene-pos: 70% bottom;
   }
   .hero__scene { background-image: url("../img/hero-bg-mobile.webp"); }
@@ -686,13 +687,6 @@ body {
 .mistake__media { position: relative; flex: none; }
 .mistake__media::before { content: ""; display: block; padding-top: 75%; }
 .mistake__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: var(--r-inner); }
-.mistake__stamp {
-  position: absolute; left: 12px; bottom: 12px;
-  padding: 5px 12px; border: 3px double var(--alert); border-radius: 8px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--alert);
-  font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em;
-  transform: rotate(var(--tilt, -6deg));
-}
 .mistake__title { font-size: 1.12rem !important; line-height: 1.25; padding: 4px 8px 0; }
 .mistake__text { font-size: 0.92rem; line-height: 1.5; color: var(--text-muted); padding: 0 8px; }
 .counter-strip { margin-top: var(--gap); font-size: 0.98rem; padding: 18px var(--pad); }
@@ -1120,7 +1114,6 @@ html[data-ph="off"] .footer__hint { display: none; }
   .nav__list { background: var(--plum-deep); border-color: var(--plum-2); }
   .lang { background: var(--plum-deep); }
   .field--dark .field__input { border-color: var(--gold); }
-  .mistake__stamp { background: var(--paper); }
   .ph-toggle { border-color: var(--plum-2); }
 }
 
