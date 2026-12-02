@@ -654,91 +654,119 @@
     }
   }
 
-  // ---------- hero: живий фон (G06–G08) ----------
-  // відео — лише коли рух дозволено і не Save-Data/2G; до першого кадру й без відео видно фото (.hero__scene)
+  // ---------- hero: сцена прокрутки (G10–G12) ----------
+  // hero закріплений у доріжці .hero-pin (CSS, клас .hero-scrub): прогрес прокрутки 0→1 = кадр відео + рух камери.
+  // Без автоплею: стан фону = позиція прокрутки, на старті перший кадр = фото-постер. Назад — анімація назад.
+  // Лише коли рух дозволено і не Save-Data/2G; інакше — фото без закріплення (класу немає).
   var HERO_CLIPS = {
-    desktop: { poster: "img/hero-bg.webp", src: "video/hero-desktop" },
-    mobile: { poster: "img/hero-bg-mobile.webp", src: "video/hero-mobile" },
+    desktop: { poster: "img/hero-bg.webp", src: "video/hero-desktop.mp4" },
+    mobile: { poster: "img/hero-bg-mobile.webp", src: "video/hero-mobile.mp4" },
   };
+  // камера: масштаб 1 → 1 + grow і зсув вліво на shift ширини (камера йде зліва направо);
+  // shift < grow / 2 — масштаб завжди перекриває зсув, порожніх країв немає
+  var CAMERA = { desktop: { grow: 0.14, shift: 0.064 }, mobile: { grow: 0.09, shift: 0.04 } };
   function heroScene() {
     var hero = $("#hero");
     var scene = hero && $(".hero__scene", hero);
-    if (!scene) return;
-    var copy = $(".hero__copy", hero);
+    var pin = hero && hero.parentElement;
+    if (!scene || !pin || !pin.classList.contains("hero-pin")) return;
     var phone = window.matchMedia("(max-width: 767.98px)");
 
-    // Save-Data / 2G: лише фото — ні скролу, ні відео
+    // Save-Data / 2G: лише фото — ні закріплення, ні відео
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
-
-    // скрол: фон наближається й зсувається вбік; зсув ≤ половини приросту масштабу — порожніх країв немає
-    // змінні пишемо лише коли значення змінилися (нижче hero p = 1 — записів немає)
-    var ticking = false;
-    var last = "";
-    function paint() {
-      ticking = false;
-      var r = hero.getBoundingClientRect();
-      var p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
-      var soft = phone.matches;
-      var grow = soft ? 0.05 : 0.08;
-      var scale = (1 + grow * p).toFixed(4);
-      var x = (-(grow * 0.4) * 100 * p).toFixed(3) + "%";
-      var y = (-(soft ? 16 : 40) * p).toFixed(1) + "px";
-      var key = scale + "|" + x + "|" + y;
-      if (key === last) return;
-      last = key;
-      scene.style.setProperty("--scene-scale", scale);
-      scene.style.setProperty("--scene-x", x);
-      if (copy) copy.style.setProperty("--copy-y", y);
-    }
-    function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(paint); } }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    paint();
-
-    var probe = document.createElement("video");
-    if (!probe.canPlayType) return;
+    document.documentElement.classList.add("hero-scrub");
 
     var video = null;
     var current = "";
-    var visible = true;
+    var seekPending = false;
+    var shown = 0;   // прогрес, який зараз на екрані (згладжений)
+    var last = "";
+    var running = false;
+    var lastT = 0;
+
+    // прогрес = наскільки hero зсунувся всередині доріжки: 0 до закріплення, 1 — кінець сцени
+    function progress() {
+      var len = pin.offsetHeight - hero.offsetHeight;
+      if (len <= 0) return 0;
+      var p = (hero.getBoundingClientRect().top - pin.getBoundingClientRect().top) / len;
+      return Math.min(1, Math.max(0, p));
+    }
+    function paint(p) {
+      var cam = CAMERA[phone.matches ? "mobile" : "desktop"];
+      var scale = (1 + cam.grow * p).toFixed(4);
+      var x = (-cam.shift * 100 * p).toFixed(3) + "%";
+      var key = scale + "|" + x;
+      if (key === last) return; // значення не змінилися — не пишемо стилі
+      last = key;
+      scene.style.setProperty("--scene-scale", scale);
+      scene.style.setProperty("--scene-x", x);
+    }
+    // одна перемотка за раз: поки декодер шукає кадр, нову ціль лише запам'ятовуємо
+    function seek(force) {
+      if (!video || !(video.duration > 0) || video.readyState < 1) return;
+      if (video.seeking) { seekPending = true; return; }
+      seekPending = false;
+      var t = shown * Math.max(0, video.duration - 0.05);
+      if (force === true || Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;
+    }
+    // lerp: фон догоняє прокрутку за кілька кадрів — без ривків на колесі й трекпаді
+    function frame(now) {
+      var target = progress();
+      var dt = lastT ? Math.min(64, now - lastT) : 16.7;
+      lastT = now;
+      shown += (target - shown) * (1 - Math.pow(1 - 0.16, dt / 16.7));
+      if (Math.abs(target - shown) < 0.0008) shown = target;
+      paint(shown);
+      seek();
+      if (shown !== target) window.requestAnimationFrame(frame);
+      else { running = false; lastT = 0; }
+    }
+    function onScroll() {
+      if (running) return;
+      running = true;
+      window.requestAnimationFrame(frame);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () { last = ""; onScroll(); });
+    shown = progress();
+    paint(shown);
+
+    var probe = document.createElement("video");
+    if (!probe.canPlayType || !probe.canPlayType("video/mp4")) return;
+
     function load() {
       var kind = phone.matches ? "mobile" : "desktop";
       if (kind === current) return;
       current = kind;
+      last = "";
+      onScroll();
       if (video) video.remove();
       var clip = HERO_CLIPS[kind];
-      video = document.createElement("video");
-      video.className = "hero__video";
-      video.muted = true; video.defaultMuted = true;
-      video.loop = true; video.autoplay = true; video.playsInline = true;
-      video.preload = "metadata";
-      video.setAttribute("muted", ""); video.setAttribute("playsinline", ""); video.setAttribute("aria-hidden", "true");
-      video.setAttribute("disablepictureinpicture", ""); video.tabIndex = -1;
-      video.poster = clip.poster;
-      [["webm", "video/webm; codecs=vp9"], ["mp4", "video/mp4"]].forEach(function (f) {
-        var s = document.createElement("source");
-        s.src = clip.src + "." + f[0]; s.type = f[1];
-        video.appendChild(s);
+      var v = video = document.createElement("video");
+      v.className = "hero__video";
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      v.preload = "auto";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.setAttribute("disablepictureinpicture", ""); v.tabIndex = -1;
+      v.poster = clip.poster;
+      v.src = clip.src;
+      v.addEventListener("loadedmetadata", function () { seek(true); });
+      v.addEventListener("seeked", function () {
+        if (v !== video) return;
+        v.classList.add("is-ready");
+        if (seekPending) seek();
       });
-      video.addEventListener("playing", function () { video.classList.add("is-playing"); });
-      scene.appendChild(video);
-      if (!visible) video.pause();
-      else { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      scene.appendChild(v);
+      // iOS/Safari без відтворення не декодує кадри: коротко play → pause, далі лише перемотка;
+      // точна перемотка на поточний прогрес показує відео (seeked → is-ready)
+      var pr = v.play();
+      if (pr && pr.then) pr.then(function () { v.pause(); seek(true); }, function () { seek(true); });
+      else { v.pause(); seek(true); }
     }
     load();
     if (phone.addEventListener) phone.addEventListener("change", load);
     else if (phone.addListener) phone.addListener(load);
-
-    // поза екраном — пауза
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (!video) return;
-        if (visible) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        else video.pause();
-      }, { threshold: 0 }).observe(hero);
-    }
   }
 
   // ---------- рух ----------
