@@ -842,7 +842,7 @@ body {
 .chips--tags { margin-bottom: 28px; }
 .bento--library > .articles { grid-column: span 8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-content: start; }
 .bento--library > .formular { grid-column: span 4; grid-row: span 2; align-self: start; }
-.bento--library > .lib-empty { grid-column: span 8; display: grid; gap: 16px; justify-items: start; }
+.bento--library > .lib-empty { grid-column: span 8; display: grid; gap: 16px; justify-items: start; align-content: start; } /* рядки не розтягуються на висоту картки-формуляра поруч — інакше кнопка роздувається */
 .bento--library > .lib-all { grid-column: span 8; }
 .article {
   display: grid; gap: 18px; grid-template-rows: auto 1fr auto; min-height: 200px;
