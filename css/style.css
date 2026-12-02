@@ -121,9 +121,25 @@ body {
   grid-column: 1 / -1; grid-row: 1 / 3;
   margin-inline: calc(50% - 50vw); margin-top: -10px;
   background-color: var(--plum);
-  background-image: url("../img/hero-bg.webp"); /* без оверлею — фон під анімацію, контраст тексту дасть саме зображення */
-  background-size: cover; background-position: center right; background-repeat: no-repeat;
+  position: relative; overflow: hidden; /* шар сцени масштабується й зсувається зі скролом — краї обрізаються тут */
+  --scene-pos: right center;
 }
+/* G06–G07: сцена — фото (і постер) + відео поверх; рух лише transform, значення --scene-scale/--scene-x пише main.js */
+.hero__scene {
+  position: absolute; inset: 0;
+  background-image: url("../img/hero-bg.webp"); /* без оверлею — контраст тексту дає саме зображення */
+  background-size: cover; background-position: var(--scene-pos); background-repeat: no-repeat;
+  transform: translate3d(var(--scene-x, 0%), 0, 0) scale(var(--scene-scale, 1));
+  transform-origin: 50% 50%;
+}
+.hero__video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: var(--scene-pos);
+  opacity: 0; transition: opacity .6s var(--ease); /* до першого кадру видно фото під ним */
+}
+.hero__video.is-playing { opacity: 1; }
+.motion .hero__scene, .motion .hero__copy { will-change: transform; }
+.hero__copy { transform: translate3d(0, var(--copy-y, 0px), 0); }
 /* шапка на всю ширину панелі: лого вирівняне з заголовком, праворуч — лише поле --edge, щоб меню вмістилося */
 .topbar {
   grid-column: 1 / -1; grid-row: 1;
@@ -313,7 +329,7 @@ body {
 @media (max-width: 1199.98px) {
   .hero { grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge); column-gap: 0; }
   .hero__bg {
-    grid-row: 1 / 3; background-position: 70% center;
+    grid-row: 1 / 3; --scene-pos: 70% center;
   }
   .topbar { grid-column: 2; margin-inline: 0; }
   .hero__copy { grid-column: 2; padding: 40px 0 120px; }
@@ -329,9 +345,9 @@ body {
     margin-top: -6px;
     /* не нижче вікна, але й не нижче за шапку з текстом: в альбомній орієнтації (360 px) лід інакше виходить за фото */
     min-height: 100vh; min-height: 100svh;
-    background-image: url("../img/hero-bg-mobile.webp");
-    background-position: 70% bottom;
+    --scene-pos: 70% bottom;
   }
+  .hero__scene { background-image: url("../img/hero-bg-mobile.webp"); }
   .hero__copy { align-self: start; padding: 24px 0 32px; }
   .hero__stack { margin: 16px 0 0; }
 }
