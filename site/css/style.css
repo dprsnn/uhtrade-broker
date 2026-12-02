@@ -113,14 +113,13 @@ body {
   column-gap: 0;
 }
 /* фон панелі: фото терміналу під фіолетовим оверлеєм — біля тексту щільніше, праворуч фото проступає */
+/* hero — єдина секція на всю ширину вікна: фон виходить за межі аркуша (.sheet, max 1440 + поля 10 px) */
 .hero__bg {
   grid-column: 1 / -1; grid-row: 1 / 3;
+  margin-inline: calc(50% - 50vw); margin-top: -10px;
   background-color: var(--plum);
-  background-image:
-    linear-gradient(90deg, color-mix(in srgb, var(--plum) 96%, transparent) 0%, color-mix(in srgb, var(--plum) 86%, transparent) 45%, color-mix(in srgb, var(--plum) 55%, transparent) 100%),
-    url("../img/hero-bg.webp");
+  background-image: url("../img/hero-bg.webp"); /* без оверлею — фон під анімацію, контраст тексту дасть саме зображення */
   background-size: cover; background-position: center right; background-repeat: no-repeat;
-  border-radius: var(--r-card);
 }
 /* шапка на всю ширину панелі: лого вирівняне з заголовком, праворуч — лише поле --edge, щоб меню вмістилося */
 .topbar {
@@ -307,9 +306,6 @@ body {
   .hero { grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge); column-gap: 0; }
   .hero__bg {
     grid-row: 1 / 3; background-position: 70% center;
-    background-image:
-      linear-gradient(180deg, color-mix(in srgb, var(--plum) 90%, transparent) 0%, color-mix(in srgb, var(--plum) 80%, transparent) 55%, color-mix(in srgb, var(--plum) 60%, transparent) 100%),
-      url("../img/hero-bg.webp");
   }
   .topbar { grid-column: 2; margin-inline: 0; }
   .hero__copy { grid-column: 2; padding: 40px 0 120px; }
@@ -1081,7 +1077,6 @@ html[data-ph="off"] .footer__hint { display: none; }
    тож звичайний «рядок вище» не спрацює — фолбеки лише через @supports. */
 @supports not (color: color-mix(in srgb, black 50%, transparent)) {
   :root { --ink-soft: var(--text-inverse); --ph-on-light: var(--alert); --ph-on-dark: var(--alert); }
-  .hero__bg { background-image: linear-gradient(90deg, var(--plum) 0%, var(--plum) 45%, transparent 100%), url("../img/hero-bg.webp"); }
   .quiz::backdrop { background: var(--plum-deep); opacity: .8; }
   .sit--urgent { background: var(--paper); }
   .nav__list { background: var(--plum-deep); border-color: var(--plum-2); }
@@ -1090,8 +1085,4 @@ html[data-ph="off"] .footer__hint { display: none; }
   .mistake__stamp { background: var(--paper); }
   .ph-toggle { border-color: var(--plum-2); }
 }
-@supports not (color: color-mix(in srgb, black 50%, transparent)) {
-  @media (max-width: 1199.98px) {
-    .hero__bg { background-image: linear-gradient(180deg, var(--plum) 0%, var(--plum) 50%, transparent 100%), url("../img/hero-bg.webp"); }
-  }
-}
+
