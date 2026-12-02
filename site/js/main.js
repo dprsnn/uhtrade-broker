@@ -215,7 +215,6 @@
         pushPin(),
         h("div", { class: "mistake__media" }, [
           h("img", { class: "mistake__img", src: "img/" + MISTAKE_IMG[i] + ".webp", alt: "", width: "800", height: "600", loading: "lazy", decoding: "async" }),
-          h("span", { class: "mistake__stamp", "aria-hidden": "true", text: m.stamp }),
         ]),
         h("h3", { class: "mistake__title", text: it.title }),
         h("p", { class: "mistake__text", text: it.text }),
