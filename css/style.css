@@ -124,28 +124,22 @@ body {
   position: relative; overflow: hidden; /* шар сцени масштабується й зсувається зі скролом — краї обрізаються тут */
   --scene-pos: right center;
 }
-/* G10–G11: сцена прокрутки. Поки рух дозволено (клас .hero-scrub від main.js), hero закріплений у доріжці .hero-pin:
-   перші --scene-len прокрутки сторінка стоїть, прокрутка програє відео й рух камери; далі hero їде вгору як звичайно.
-   Без руху (reduced-motion, Save-Data/2G) класу немає — ні закріплення, ні доріжки. */
-.hero-pin { --scene-len: 120vh; --pin-top: 10px; }
-.hero-scrub .hero { position: sticky; top: var(--pin-top); }
-.hero-scrub .hero-pin::after { content: ""; display: block; height: var(--scene-len); }
-/* сцена — фото (і постер) + відео поверх; рух лише transform, значення --scene-scale/--scene-x пише main.js.
-   Опорна точка трохи нижче центру — камера наближається до контейнерів, а не до неба */
+/* G06–G07: сцена — фото (і постер) + відео поверх; рух лише transform, значення --scene-scale/--scene-x пише main.js */
 .hero__scene {
   position: absolute; inset: 0;
   background-image: url("../img/hero-bg.webp"); /* без оверлею — контраст тексту дає саме зображення */
   background-size: cover; background-position: var(--scene-pos); background-repeat: no-repeat;
   transform: translate3d(var(--scene-x, 0%), 0, 0) scale(var(--scene-scale, 1));
-  transform-origin: 50% 60%;
+  transform-origin: 50% 50%;
 }
 .hero__video {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: var(--scene-pos);
   opacity: 0; transition: opacity .6s var(--ease); /* до першого кадру видно фото під ним */
 }
-.hero__video.is-ready { opacity: 1; }
-.hero-scrub .hero__scene { will-change: transform; }
+.hero__video.is-playing { opacity: 1; }
+.motion .hero__scene, .motion .hero__copy { will-change: transform; }
+.hero__copy { transform: translate3d(0, var(--copy-y, 0px), 0); }
 /* шапка на всю ширину панелі: лого вирівняне з заголовком, праворуч — лише поле --edge, щоб меню вмістилося */
 .topbar {
   grid-column: 1 / -1; grid-row: 1;
@@ -337,29 +331,24 @@ body {
   .hero__bg {
     grid-row: 1 / 3; --scene-pos: 70% center;
   }
-  .hero-pin { --scene-len: 100vh; }
   .topbar { grid-column: 2; margin-inline: 0; }
   .hero__copy { grid-column: 2; padding: 40px 0 120px; }
   .hero__stack { grid-column: 2; grid-row: 3; margin: -96px 0 0; --float: 5px; }
   .hero__lead { max-width: 60ch; }
   .facts { grid-column: 2; grid-row: 4; min-height: 0; }
 }
-/* телефон (G12): окреме вертикальне фото ~75 % вікна — шапка, заголовок, лід і кран; унизу першого екрана вже видно
-   верх картки завантаження. Шапка з текстом довша (альбомна орієнтація) — фото росте за вмістом. Сцена коротша. */
+/* телефон: окреме вертикальне фото на всю висоту вікна; шапка, заголовок і лід — на фото, картка форми — під ним */
 @media (max-width: 767.98px) {
-  .hero-pin { --scene-len: 80vh; --scene-len: 80svh; --pin-top: 6px; }
   .hero { grid-template-rows: auto 1fr auto auto; }
   .hero__bg {
     /* -6px — поле .sheet на телефоні: фон починається від верху вікна */
     margin-top: -6px;
-    min-height: 75vh; min-height: 75svh;
-    /* кадр ширший за вертикальне відео — обрізається низ (мокрий асфальт), кран лишається нижче ліда */
-    --scene-pos: 70% top;
+    /* не нижче вікна, але й не нижче за шапку з текстом: в альбомній орієнтації (360 px) лід інакше виходить за фото */
+    min-height: 100vh; min-height: 100svh;
+    --scene-pos: 70% bottom;
   }
-  /* кран — одразу під лідом: камера наближається до контейнерів унизу, кран при цьому опускається, а не лізе під текст */
-  .hero__scene { background-image: url("../img/hero-bg-mobile.webp"); transform-origin: 50% 45%; }
-  /* запас під лідом ≈ висота крана з контейнерами: довгий лід (360 px, RU) подовжує фото, а не лягає на кран */
-  .hero__copy { align-self: start; padding: 24px 0 52vw; padding-bottom: min(52vw, 40svh); }
+  .hero__scene { background-image: url("../img/hero-bg-mobile.webp"); }
+  .hero__copy { align-self: start; padding: 24px 0 32px; }
   .hero__stack { margin: 16px 0 0; }
 }
 @media (min-width: 1024px) and (max-width: 1199.98px) {
