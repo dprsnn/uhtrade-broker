@@ -588,64 +588,54 @@ body {
 }
 
 /* ---------- 05 · Ціна ---------- */
-.bento--price > .price-meter { grid-column: span 7; grid-row: span 2; display: grid; grid-template-rows: auto auto auto auto auto 1fr; gap: 18px; padding: clamp(24px, 3vw, 44px); }
-.bento--price > .price-col { grid-column: span 5; }
-.bento--price > .price-extras { grid-column: span 12; display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; }
-.price-meter__label { font-weight: 600; font-size: 1.05rem; }
-.price-meter__count { color: var(--ink-soft); font-size: 1rem; }
-.price-meter__count output { font-size: 1.4rem; font-weight: 600; color: var(--text-inverse); }
-.price-meter__range { color: var(--gold-light); }
-.price-meter__value {
-  display: block; font-size: clamp(3rem, 7.4vw, 6rem); line-height: 1; font-weight: 600; letter-spacing: -0.04em;
-  color: var(--gold-light); min-height: 1em; overflow-wrap: break-word;
+/* таблиця тарифів (G16): усі п'ять тарифів одразу на темній смузі, під нею два списки поруч,
+   рядок окремих послуг і кнопка — компактно, без порожньої площі */
+/* щільніші відступи, ніж у загальних карток: блок має вміщатися приблизно в екран (≤ ~600 px на 1440) */
+.bento--price { --pad: clamp(20px, 1.8vw, 26px); }
+.bento--price > .price-table { grid-column: span 12; display: grid; gap: 14px; padding: var(--pad) clamp(20px, 2.2vw, 32px); }
+.price-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.price-tier {
+  display: grid; grid-template-rows: auto 1fr; gap: 10px; min-width: 0;
+  padding: 2px clamp(14px, 1.6vw, 24px);
+  border-left: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent);
 }
-.price-meter { container-type: inline-size; }
-/* «100+» — текстова фраза замість суми: менший кегль, щоб найдовше слово влізало цілим */
-.price-meter:has(#price-range[aria-valuetext^="100+"]) .price-meter__value { font-size: clamp(1.75rem, 9cqi, 6rem); line-height: 1.1; letter-spacing: -0.03em; }
-.price-meter__caption {
-  align-self: end; max-width: none;
-  padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent);
-  color: var(--ink-soft);
+.price-tier:first-child { border-left: 0; padding-left: 0; }
+.price-tier__range { color: var(--ink-soft); font-size: 0.95rem; }
+.price-tier__value {
+  align-self: end; color: var(--gold-light); white-space: nowrap;
+  font-size: clamp(1.6rem, 2.5vw, 2.5rem); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em;
 }
-.range {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; cursor: pointer;
-  --fill: 4%;
+/* «ціна за домовленістю» — фраза замість суми: менший кегль, переносимо лише між словами */
+.price-tier--over .price-tier__value {
+  white-space: normal; overflow-wrap: normal;
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem); line-height: 1.25; letter-spacing: -0.01em;
 }
-.range::-webkit-slider-runnable-track {
-  height: 10px; border-radius: 999px;
-  background: linear-gradient(90deg, var(--gold) var(--fill), color-mix(in srgb, var(--text-inverse) 16%, transparent) var(--fill));
+.price-table__caption {
+  padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent);
+  color: var(--ink-soft); font-size: 0.875rem;
 }
-.range::-moz-range-track { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--text-inverse) 16%, transparent); }
-.range::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--gold); }
-.range::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 32px; height: 32px; margin-top: -11px; border-radius: 50%;
-  background: var(--paper); border: 6px solid var(--gold-light); box-shadow: 0 6px 14px -4px var(--plum-deep);
-}
-.range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 6px solid var(--gold-light); }
-/* фокус — на самому input (outline на ::-webkit-slider-thumb Chrome/Safari не малюють) + кільце на повзунку */
-.range:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; border-radius: 999px; }
-.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--plum), 0 0 0 6px var(--gold-light); }
-.range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--plum), 0 0 0 6px var(--gold-light); }
-/* мітки стоять під своїми значеннями (B04): шкала звужена на півбігунка (16 px) з кожного боку —
-   тоді центр бігунка для значення v рівно на left = (v − min) / (max − min) ширини шкали */
-.range__scale { position: relative; height: 1.4em; margin: -8px 16px 0; font-size: 0.8125rem; color: var(--ink-soft); }
-.range__scale > span { position: absolute; top: 0; left: var(--p); transform: translateX(-50%); white-space: nowrap; }
+.bento--price > .price-col { grid-column: span 6; }
+.price-col .ticks { margin-top: 12px; gap: 6px; }
+.bento--price > .price-extras { grid-column: span 12; display: grid; grid-template-columns: auto 1fr auto; gap: 12px 24px; align-items: center; }
 /* F2.9: плитки тягнуться на всю ширину рядка — краї рядків рівні, без «рваного» першого рядка; ціна притиснута праворуч */
 .extras { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.extras li { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; align-items: baseline; padding: 10px 14px; border-radius: 14px; background: var(--paper-2); font-size: 0.92rem; }
+.extras li { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; align-items: baseline; padding: 7px 12px; border-radius: 12px; background: var(--paper-2); font-size: 0.9rem; }
 .extras__v { font-weight: 600; }
-/* вузький ПК: колонки «входить / платите державі» в RU стають високими — повзунок над ними на всю ширину,
-   колонки поруч, тож у темній картці немає порожньої площі (V04) */
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  .bento--price > .price-meter { grid-column: span 12; grid-row: auto; }
-  .bento--price > .price-col { grid-column: span 6; }
+@media (max-width: 1279.98px) {
   .bento--price > .price-extras { grid-template-columns: 1fr; }
   .bento--price > .price-extras .pill { justify-self: start; }
 }
+/* планшет і телефон: тарифи — рядки «діапазон … ціна», списки один під одним */
 @media (max-width: 1023.98px) {
-  .bento--price > .price-meter, .bento--price > .price-col { grid-column: span 12; grid-row: auto; }
-  .bento--price > .price-extras { grid-template-columns: 1fr; }
-  .bento--price > .price-extras .pill { justify-self: start; }
+  .price-tiers { grid-template-columns: 1fr; }
+  .price-tier {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding: 12px 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--text-inverse) 14%, transparent);
+  }
+  .price-tier:first-child { border-top: 0; padding-top: 0; }
+  .price-tier__value { font-size: clamp(1.3rem, 4.4vw, 1.6rem); text-align: right; }
+  .price-tier--over .price-tier__value { font-size: 1.05rem; }
+  .bento--price > .price-col { grid-column: span 12; }
 }
 
 /* ---------- 06 · Ціна помилки ---------- */

@@ -151,14 +151,9 @@
       <p class="block__sub" data-i18n="price.subtitle"></p>
     </div>
     <div class="bento bento--price">
-      <div class="card card--dark price-meter">
-        <label class="price-meter__label" for="price-range" data-i18n="price.sliderLabel"></label>
-        <div class="price-meter__count"><output class="mono" id="price-count" for="price-range">5</output> <span data-i18n="price.unit"></span> <span class="price-meter__range" data-price-range></span></div>
-        <output class="price-meter__value mono" for="price-range" data-price-value aria-live="polite"></output>
-        <input class="range" id="price-range" type="range" min="1" max="101" step="1" value="5">
-        <!-- мітка стоїть під своїм значенням: --p = (v − 1) / 100; 101 — «понад 100» -->
-        <div class="range__scale mono" aria-hidden="true"><span data-v="1" style="--p: 0%">1</span><span data-v="20" style="--p: 19%">20</span><span data-v="50" style="--p: 49%">50</span><span data-v="101" style="--p: 100%">100+</span></div>
-        <p class="price-meter__caption" data-i18n="price.caption"></p>
+      <div class="card card--dark price-table">
+        <ol class="price-tiers" data-render="priceTiers"></ol>
+        <p class="price-table__caption" data-i18n="price.caption"></p>
       </div>
       <div class="card price-col">
         <h3 data-i18n="price.included.title"></h3>

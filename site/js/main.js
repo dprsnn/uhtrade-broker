@@ -176,8 +176,16 @@
     })));
   }
 
+  // таблиця тарифів (G16): 4 сходинки + «понад 100 / ціна за домовленістю», усі видно одразу
   function renderPrice() {
     var p = c().price;
+    fill("priceTiers", p.tierRanges.concat(p.overRange).map(function (range, i) {
+      var over = i >= p.tiers.length;
+      return h("li", { class: "price-tier" + (over ? " price-tier--over" : "") }, [
+        h("span", { class: "price-tier__range", text: range }),
+        h("span", { class: "price-tier__value mono", text: over ? p.over : p.tiers[i] }),
+      ]);
+    }));
     fill("included", p.included.items.map(function (t) { return h("li", { text: t }); }));
     fill("external", p.external.items.map(function (t) { return h("li", { text: t }); }));
     fill("extras", p.extras.map(function (t) {
@@ -186,25 +194,6 @@
         ? h("li", null, [h("span", { text: t.slice(0, i) }), h("span", { class: "mono extras__v", text: t.slice(i + 1).trim() })])
         : h("li", { text: t });
     }));
-    updatePrice();
-  }
-  function updatePrice() {
-    var input = $("#price-range");
-    if (!input) return;
-    var n = Number(input.value);
-    var tier = B.priceTier(n);
-    var p = c().price;
-    // крайнє значення (max = 101) — «понад 100»: лічильник показує «100+», а не 101
-    var over = tier >= p.tierRanges.length;
-    var count = over ? "100+" : String(n);
-    $("#price-count").textContent = count;
-    $("[data-price-range]").textContent = "· " + (over ? p.overRange : p.tierRanges[tier]);
-    var out = $("[data-price-value]");
-    out.textContent = B.priceText(n);
-    B.markPlaceholders(out);
-    input.setAttribute("aria-valuetext", B.stripPh(count + " " + p.unit + " — " + B.priceText(n)));
-    var min = Number(input.min) || 1, max = Number(input.max) || 101;
-    input.style.setProperty("--fill", ((n - min) / (max - min) * 100).toFixed(2) + "%");
   }
 
   function renderMistakes() {
@@ -591,8 +580,6 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && mbtn.getAttribute("aria-expanded") === "true") { setMenu(false); mbtn.focus(); }
     });
-
-    $("#price-range").addEventListener("input", updatePrice);
 
     // маршрути: стрілки між вкладками
     slot("routeTabs").addEventListener("click", function (e) {
