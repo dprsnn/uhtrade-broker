@@ -313,6 +313,19 @@ body {
   .hero__lead { max-width: 60ch; }
   .facts { grid-column: 2; grid-row: 4; min-height: 0; }
 }
+/* телефон: окреме вертикальне фото на всю висоту вікна; шапка, заголовок і лід — на фото, картка форми — під ним */
+@media (max-width: 767.98px) {
+  .hero { grid-template-rows: auto 1fr auto auto; }
+  .hero__bg {
+    /* -6px — поле .sheet на телефоні: фон починається від верху вікна */
+    margin-top: -6px;
+    height: 100vh; height: 100svh;
+    background-image: url("../img/hero-bg-mobile.webp");
+    background-position: 70% bottom;
+  }
+  .hero__copy { align-self: start; padding: 24px 0 32px; }
+  .hero__stack { margin: 16px 0 0; }
+}
 @media (min-width: 1024px) and (max-width: 1199.98px) {
   /* одноколонковий hero на вузькому ПК: картка форми не на всю ширину — по центру колонки (F2.5) */
   .hero__stack { width: 100%; max-width: 620px; justify-self: center; }
@@ -643,9 +656,9 @@ body {
   .bento--mistakes > .mistake { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
   .bento--mistakes > .mistake:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 1px 2px color-mix(in srgb, var(--plum-deep) 12%, transparent), 0 24px 36px -18px color-mix(in srgb, var(--plum-deep) 40%, transparent); }
 }
-/* F2.10: картки в ряду однакової висоти, а різницю в довжині тексту забирає фото (не менше 4:3) —
-   під коротким текстом не лишається порожнього паперу */
-.mistake__media { position: relative; flex: 1 0 auto; }
+/* G01: фото завжди 4:3 і однакової висоти в ряду — заголовки на одній лінії;
+   картки в ряду рівної висоти (stretch сітки), різницю довжини тексту забирає низ картки */
+.mistake__media { position: relative; flex: none; }
 .mistake__media::before { content: ""; display: block; padding-top: 75%; }
 .mistake__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: var(--r-inner); }
 .mistake__stamp {
