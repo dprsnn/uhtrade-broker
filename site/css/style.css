@@ -229,7 +229,7 @@ body {
   width: 46px; height: 46px; border-radius: 50%;
   background: var(--plum); color: var(--gold-light);
 }
-.drop__icon { background: var(--dusk); }
+.hero .drop__icon { background: var(--dusk); } /* G02: лише в hero; у #contacts лишається --plum */
 .drop__label { font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
 .drop__hint { font-size: 0.85rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .drop__file { justify-self: start; }
@@ -327,7 +327,8 @@ body {
   .hero__bg {
     /* -6px — поле .sheet на телефоні: фон починається від верху вікна */
     margin-top: -6px;
-    height: 100vh; height: 100svh;
+    /* не нижче вікна, але й не нижче за шапку з текстом: в альбомній орієнтації (360 px) лід інакше виходить за фото */
+    min-height: 100vh; min-height: 100svh;
     background-image: url("../img/hero-bg-mobile.webp");
     background-position: 70% bottom;
   }
