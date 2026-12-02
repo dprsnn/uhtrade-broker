@@ -654,12 +654,90 @@
     }
   }
 
+  // ---------- hero: живий фон (G06–G08) ----------
+  // відео — лише коли рух дозволено і не Save-Data/2G; до першого кадру й без відео видно фото (.hero__scene)
+  var HERO_CLIPS = {
+    desktop: { poster: "img/hero-bg.webp", src: "video/hero-desktop" },
+    mobile: { poster: "img/hero-bg-mobile.webp", src: "video/hero-mobile" },
+  };
+  function heroScene() {
+    var hero = $("#hero");
+    var scene = hero && $(".hero__scene", hero);
+    if (!scene) return;
+    var copy = $(".hero__copy", hero);
+    var phone = window.matchMedia("(max-width: 767.98px)");
+
+    // скрол: фон наближається й зсувається вбік; зсув ≤ половини приросту масштабу — порожніх країв немає
+    var ticking = false;
+    function paint() {
+      ticking = false;
+      var r = hero.getBoundingClientRect();
+      var p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+      var soft = phone.matches;
+      var grow = soft ? 0.05 : 0.08;
+      scene.style.setProperty("--scene-scale", (1 + grow * p).toFixed(4));
+      scene.style.setProperty("--scene-x", (-(grow * 0.4) * 100 * p).toFixed(3) + "%");
+      if (copy) copy.style.setProperty("--copy-y", (-(soft ? 16 : 40) * p).toFixed(1) + "px");
+    }
+    function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(paint); } }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    paint();
+
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
+    var probe = document.createElement("video");
+    if (!probe.canPlayType) return;
+
+    var video = null;
+    var current = "";
+    var visible = true;
+    function load() {
+      var kind = phone.matches ? "mobile" : "desktop";
+      if (kind === current) return;
+      current = kind;
+      if (video) video.remove();
+      var clip = HERO_CLIPS[kind];
+      video = document.createElement("video");
+      video.className = "hero__video";
+      video.muted = true; video.defaultMuted = true;
+      video.loop = true; video.autoplay = true; video.playsInline = true;
+      video.preload = "metadata";
+      video.setAttribute("muted", ""); video.setAttribute("playsinline", ""); video.setAttribute("aria-hidden", "true");
+      video.setAttribute("disablepictureinpicture", ""); video.tabIndex = -1;
+      video.poster = clip.poster;
+      [["webm", "video/webm; codecs=vp9"], ["mp4", "video/mp4"]].forEach(function (f) {
+        var s = document.createElement("source");
+        s.src = clip.src + "." + f[0]; s.type = f[1];
+        video.appendChild(s);
+      });
+      video.addEventListener("playing", function () { video.classList.add("is-playing"); });
+      scene.appendChild(video);
+      if (!visible) video.pause();
+      else { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    }
+    load();
+    if (phone.addEventListener) phone.addEventListener("change", load);
+    else if (phone.addListener) phone.addListener(load);
+
+    // поза екраном — пауза
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (!video) return;
+        if (visible) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else video.pause();
+      }, { threshold: 0 }).observe(hero);
+    }
+  }
+
   // ---------- рух ----------
   function motion() {
     // ?static — статичний знімок сторінки (скріншоти перевірки), рух не запускаємо
     if (B.reducedMotion() || /[?&]static\b/.test(window.location.search)) return;
     var root = document.documentElement;
     root.classList.add("motion");
+    heroScene();
 
     // м'яка поява модулів
     if (!("IntersectionObserver" in window)) return;
