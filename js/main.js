@@ -667,25 +667,35 @@
     var copy = $(".hero__copy", hero);
     var phone = window.matchMedia("(max-width: 767.98px)");
 
+    // Save-Data / 2G: лише фото — ні скролу, ні відео
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
+
     // скрол: фон наближається й зсувається вбік; зсув ≤ половини приросту масштабу — порожніх країв немає
+    // змінні пишемо лише коли значення змінилися (нижче hero p = 1 — записів немає)
     var ticking = false;
+    var last = "";
     function paint() {
       ticking = false;
       var r = hero.getBoundingClientRect();
       var p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
       var soft = phone.matches;
       var grow = soft ? 0.05 : 0.08;
-      scene.style.setProperty("--scene-scale", (1 + grow * p).toFixed(4));
-      scene.style.setProperty("--scene-x", (-(grow * 0.4) * 100 * p).toFixed(3) + "%");
-      if (copy) copy.style.setProperty("--copy-y", (-(soft ? 16 : 40) * p).toFixed(1) + "px");
+      var scale = (1 + grow * p).toFixed(4);
+      var x = (-(grow * 0.4) * 100 * p).toFixed(3) + "%";
+      var y = (-(soft ? 16 : 40) * p).toFixed(1) + "px";
+      var key = scale + "|" + x + "|" + y;
+      if (key === last) return;
+      last = key;
+      scene.style.setProperty("--scene-scale", scale);
+      scene.style.setProperty("--scene-x", x);
+      if (copy) copy.style.setProperty("--copy-y", y);
     }
     function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(paint); } }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     paint();
 
-    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
     var probe = document.createElement("video");
     if (!probe.canPlayType) return;
 
