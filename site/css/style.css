@@ -90,6 +90,9 @@ body {
 
 .pill--plum, .btn--plum { background: var(--plum); color: var(--text-inverse); }
 .pill--plum:hover, .btn--plum:hover { background: var(--plum-2); }
+/* G02: у hero темні елементи — колір пігулки меню на фото; поза hero лишається --plum */
+.hero .btn--plum { background: var(--dusk); }
+.hero .btn--plum:hover { background: color-mix(in srgb, var(--dusk) 82%, var(--paper)); }
 .pill--light { background: var(--paper); color: var(--plum); }
 .pill--light .pill__arrow { background: var(--plum); color: var(--paper); }
 .pill--light:hover { background: var(--gold-soft); }
@@ -226,6 +229,7 @@ body {
   width: 46px; height: 46px; border-radius: 50%;
   background: var(--plum); color: var(--gold-light);
 }
+.drop__icon { background: var(--dusk); }
 .drop__label { font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
 .drop__hint { font-size: 0.85rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .drop__file { justify-self: start; }
@@ -280,7 +284,7 @@ body {
   border-radius: 20px; background: var(--paper-2);
   font-weight: 600; font-size: 1.02rem; line-height: 1.35;
 }
-.fact:first-child { background: var(--plum); color: var(--text-inverse); }
+.fact:first-child { background: var(--dusk); color: var(--text-inverse); }
 
 /* G07: на ≥ 1280 px усі пункти меню видно без бургера. Щоб меню (RU довше) не наїжджало на лого й CTA,
    на десктопі ховаємо підпис біля лого, а на 1280–1439 ще й телефон (він є у футері й у фінальному блоці). */
@@ -300,6 +304,10 @@ body {
   .nav__list { flex-direction: column; border-radius: 16px; }
   .nav__list a { padding: 12px 14px; font-size: 1rem; }
   .nav__side { flex-wrap: wrap; justify-content: space-between; }
+}
+/* G03: на великих екранах зона фото вища приблизно на 15 % — додаткова висота ряду тексту, форма лишається на нижньому краї */
+@media (min-width: 1200px) {
+  .hero__copy { padding-bottom: calc(clamp(96px, 10vw, 144px) + clamp(88px, 7.3vw, 108px)); }
 }
 /* до 1199 hero в одну колонку (V01): на 1024–1199 у двох колонках заголовок ішов по слову в рядок */
 @media (max-width: 1199.98px) {
