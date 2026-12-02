@@ -424,7 +424,6 @@ body {
 .sit { position: relative; display: flex; flex-direction: column; gap: 14px; }
 /* предмет у правому верхньому куті; заголовок і вступ звільняють під нього місце */
 .sit__img { position: absolute; top: clamp(14px, 1.6vw, 22px); right: clamp(14px, 1.6vw, 22px); width: clamp(84px, 9vw, 128px); height: auto; pointer-events: none; filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--plum-deep) 22%, transparent)); }
-.sit--urgent .sit__top { justify-content: flex-start; margin-bottom: 0; }
 .sit--img-bottom .sit__img { top: auto; bottom: clamp(14px, 1.8vw, 24px); right: clamp(18px, 2.4vw, 36px); width: clamp(140px, 15vw, 210px); }
 @media (max-width: 640px) {
   /* на телефоні кнопка займає низ картки — предмет угорі праворуч, заголовок і вступ його обтікають (B01) */
@@ -435,7 +434,6 @@ body {
   .sit--img-bottom .ticks { clear: both; }
   .sit--img-bottom .pill { display: flex; width: fit-content; }
 }
-.sit__top { display: flex; justify-content: flex-end; margin-bottom: -10px; }
 .sit__title { font-size: clamp(1.35rem, 2vw, 1.75rem) !important; letter-spacing: -0.02em !important; max-width: 22ch; }
 .sit__lead { font-size: 1.02rem; max-width: 52ch; }
 .sit .ticks { margin-top: 4px; }
@@ -446,8 +444,6 @@ body {
   box-shadow: inset 0 0 0 1.5px var(--alert);
 }
 .sit--urgent .ticks li::before { background: var(--alert); }
-.sit__pulse { position: relative; width: 14px; height: 14px; border-radius: 50%; background: var(--alert); }
-.sit__pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--alert); opacity: .35; }
 .also { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
 .also__label { font-weight: 600; }
 @media (max-width: 860px) { .bento--situations > .sit:nth-child(n) { grid-column: span 12; } }
@@ -1016,7 +1012,6 @@ body {
 
 
   .motion .board.is-flipping tbody tr { animation: rowIn .6s calc(var(--i, 0) * 120ms + 150ms) var(--ease) both; }
-  .motion .sit__pulse::after { animation: pulse 1.8s var(--ease) infinite; }
   .motion .route__stop { animation: stopIn .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms); }
   .motion .route__stop:not(:last-child)::after { animation: trackIn .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms + 160ms); }
 
@@ -1039,7 +1034,6 @@ body {
 }
 @keyframes scan { 0% { transform: translateY(-100%); } 85% { transform: translateY(0); } 100% { transform: translateY(0); opacity: 0; } }
 @keyframes rowIn { 0% { transform: translateY(8px); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes pulse { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(2.6); opacity: 0; } }
 @keyframes stampIn { 0% { transform: rotate(-8deg) scale(1.6); opacity: 0; } 100% { transform: rotate(-8deg) scale(1); opacity: 1; } }
 
 @keyframes stopIn { from { opacity: 0; transform: translateY(8px); } }
